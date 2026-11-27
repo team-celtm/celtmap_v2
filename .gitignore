@@ -1,0 +1,35 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.private.txt
+docs/*.private.txt
+
+# Dependencies & Build Artefacts
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.runtime/
+backend/.runtime/
+
+# Python & Testing Caches
+__pycache__/
+backend/**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+backend/.pytest_cache/
+.ruff_cache/
+.venv/
+backend/.venv/
+env/
+venv/
+
+# Agent / Scratch Artifacts
+.gemini/
+scratch/
+
+# OS specific files
+.DS_Store
+Thumbs.db

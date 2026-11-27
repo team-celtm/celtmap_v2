@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-background":"#1a1c20","surface-container-lowest":"#ffffff","primary-container":"#ff6b6b","on-tertiary":"#ffffff","surface-container-low":"#f3f3f9","surface-variant":"#e2e2e8","background":"#f9f9ff","surface-tint":"#ae2f34","primary-fixed-dim":"#ffb3b0","secondary-fixed-dim":"#c0c1ff","on-primary-fixed":"#410006","secondary-fixed":"#e1e0ff","on-tertiary-fixed-variant":"#003ea8","secondary":"#4648d4","outline-variant":"#e0bfbd","on-primary":"#ffffff","tertiary-fixed":"#dbe1ff","error-container":"#ffdad6","surface-dim":"#d9d9df","tertiary":"#0053db","surface-container-high":"#e8e8ed","surface":"#f9f9ff","on-secondary-fixed-variant":"#2f2ebe","on-surface-variant":"#584140","on-primary-container":"#6d0010","on-tertiary-container":"#002c7e","outline":"#8c706f","on-secondary-fixed":"#07006c","tertiary-container":"#7397ff","on-error":"#ffffff","error":"#ba1a1a","secondary-container":"#6063ee","primary-fixed":"#ffdad8","inverse-primary":"#ffb3b0","surface-container":"#ededf3","tertiary-fixed-dim":"#b4c5ff","on-secondary":"#ffffff","primary":"#ae2f34","on-tertiary-fixed":"#00174b","on-surface":"#1a1c20","on-error-container":"#93000a","inverse-surface":"#2f3035","inverse-on-surface":"#f0f0f6","surface-container-highest":"#e2e2e8","on-primary-fixed-variant":"#8c1520","surface-bright":"#f9f9ff","on-secondary-container":"#fffbff"},borderRadius:{DEFAULT:"1rem",lg:"2rem",xl:"3rem",full:"9999px"},spacing:{"space-xs":"0.25rem",margin:"2rem","space-sm":"0.5rem","space-xl":"2.25rem",gutter:"1.25rem","gutter-mobile":"0.75rem","space-lg":"1.5rem","space-md":"1rem","margin-mobile":"1rem"},fontFamily:{"headline-sm":["Space Grotesk"],"headline-md":["Space Grotesk"],"body-lg":["Hanken Grotesk"],"headline-xl":["Space Grotesk"],"body-sm":["Hanken Grotesk"],"label-caps":["Space Grotesk"],"display-hero-mobile":["Space Grotesk"],"display-hero":["Space Grotesk"],"metric-mono":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"],"body-md":["Hanken Grotesk"],"headline-lg":["Space Grotesk"]},fontSize:{"headline-sm":["20px",{lineHeight:"28px",letterSpacing:"0em",fontWeight:"600"}],"headline-md":["24px",{lineHeight:"32px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-lg":["18px",{lineHeight:"28px",fontWeight:"400"}],"headline-xl":["40px",{lineHeight:"48px",letterSpacing:"-0.02em",fontWeight:"600"}],"body-sm":["13px",{lineHeight:"20px",fontWeight:"400"}],"label-caps":["12px",{lineHeight:"16px",letterSpacing:"0.08em",fontWeight:"700"}],"display-hero-mobile":["36px",{lineHeight:"44px",letterSpacing:"-0.02em",fontWeight:"700"}],"display-hero":["56px",{lineHeight:"64px",letterSpacing:"-0.03em",fontWeight:"700"}],"metric-mono":["24px",{lineHeight:"28px",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-xl-mobile":["28px",{lineHeight:"36px",letterSpacing:"-0.01em",fontWeight:"600"}],"body-md":["15px",{lineHeight:"24px",fontWeight:"400"}],"headline-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"600"}]}}}}</script></head><body class="bg-background font-body-md text-on-surface min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="w-full bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-20"><div class="h-16 max-w-7xl mx-auto px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">school</span></div><div class="flex flex-col"><span class="font-headline-sm text-headline-sm uppercase text-on-surface tracking-tight leading-none">CELTM</span><span class="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-wider">Student Learning Platform</span></div></div><div class="flex items-center gap-space-sm"><div class="flex items-center gap-space-xs px-space-sm py-space-xs rounded-full bg-surface-container-low"><span class="material-symbols-outlined text-secondary text-[16px]">lock</span><span class="font-label-caps text-label-caps uppercase text-on-surface-variant">SSO Enforced</span></div></div></div></header><main class="w-full flex-1 flex flex-col items-center justify-center px-margin-mobile md:px-margin py-space-xl bg-background"><div class="flex flex-col w-full">
+<div class="w-full max-w-7xl mx-auto flex flex-col gap-space-lg">
+<!-- Top System Switcher & Live Session Header -->
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md bg-surface-container-lowest/80 backdrop-blur-md p-space-md rounded-lg shadow-sm">
+<div class="flex items-center gap-space-md flex-wrap">
+<div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-secondary-fixed text-on-secondary-fixed">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="font-label-caps text-label-caps tracking-wider uppercase">Spring 2025 Cohort Session Active</span>
+</div>
+<div class="hidden sm:flex items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-tertiary">hub</span>
+<span>Node: Stanford / North Quad Federated Bridge</span>
+</div>
+</div>
+<!-- Quick Switcher Role Tabs -->
+<div class="flex items-center p-1 rounded-full bg-surface-container gap-1 self-stretch md:self-auto" id="role-selector">
+<button class="role-btn px-space-md py-space-xs rounded-full font-label-caps text-label-caps bg-on-background text-surface-container-lowest transition-all duration-200" onclick="switchRole('student', this)" type="button">
+          Student
+        </button>
+<button class="role-btn px-space-md py-space-xs rounded-full font-label-caps text-label-caps text-on-surface-variant hover:text-on-background transition-all duration-200" onclick="switchRole('faculty', this)" type="button">
+          Faculty
+        </button>
+<button class="role-btn px-space-md py-space-xs rounded-full font-label-caps text-label-caps text-on-surface-variant hover:text-on-background transition-all duration-200" onclick="switchRole('guest', this)" type="button">
+          Institutional Guest
+        </button>
+</div>
+</div>
+<!-- Central Bento Auth Architecture -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-stretch">
+<!-- Left Column: Student Portal Inspiration & Living Workspace -->
+<div class="lg:col-span-6 xl:col-span-7 flex flex-col justify-between p-space-xl rounded-xl bg-gradient-to-br from-surface-container-lowest via-surface-container-low to-secondary-fixed/40 relative overflow-hidden shadow-xl min-h-[580px]">
+<!-- Ambient Radial Atmospheric Blobs -->
+<div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-primary-container/20 blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-20 -right-20 w-96 h-96 rounded-full bg-secondary-container/20 blur-3xl pointer-events-none"></div>
+<!-- Upper Content: Editorial Statement -->
+<div class="relative z-10 flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs self-start px-space-md py-1 rounded-full bg-primary-container/15 text-primary">
+<span class="material-symbols-outlined text-[16px]">neurology</span>
+<span class="font-label-caps text-label-caps uppercase tracking-wider">Cognitive Learning Graph v4.2</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-background tracking-tight max-w-lg">
+            Welcome back to your <span class="text-primary italic font-light">neural</span> workspace.
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-md">
+            Seamlessly resume synchronized lectures, peer collaborative notebooks, and real-time GPU tensor sandboxes.
+          </p>
+</div>
+<!-- Middle Content: Realtime Progress Bento Card -->
+<div class="relative z-10 my-space-lg flex flex-col gap-space-sm p-space-lg rounded-lg bg-surface-container-lowest/90 backdrop-blur-xl shadow-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-8 h-8 rounded-full bg-primary-container/25 text-primary flex items-center justify-center font-headline-sm text-headline-sm">🔥</span>
+<div>
+<div class="font-headline-sm text-headline-sm text-on-background leading-snug">12-Day Focus Streak</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Top 4% cohort consistency</div>
+</div>
+</div>
+<span class="px-space-sm py-1 rounded-full bg-surface-container text-on-surface font-label-caps text-label-caps uppercase">Standby</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2 mt-space-xs overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-700 ease-out" style="width: 78%"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm pt-space-xs">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">menu_book</span>
+              Next: <strong class="text-on-surface font-headline-sm text-body-md font-semibold">Convolutional Neural Networks • Unit 3</strong>
+</span>
+<span class="font-label-caps text-label-caps uppercase text-secondary">35m remaining</span>
+</div>
+</div>
+<!-- Live Peers Widget + Editorial Quote Footer -->
+<div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-md pt-space-sm">
+<div class="flex items-center gap-space-sm bg-surface-container-lowest/70 backdrop-blur-sm px-space-md py-space-sm rounded-full shadow-sm">
+<div class="flex -space-x-2">
+<img class="w-7 h-7 rounded-full ring-2 ring-surface-container-lowest object-cover" data-alt="Close up warm studio portrait of a university student looking focused with natural sunlight reflecting soft pastel tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXVK-yWqt4bh2hRCFi6VE97il__cF_k8urkpMZv9s4bPtUDlR1uWPz2ixZnKAFjg9RGQNs_1EwcPDmYVLkZTplmQlAMj9bcKqHVrzZQ1_iLA3KuCPIjl7WmA74Ql18ImYLdBS3LUs2N6ApZumZ_qhW2Ds0PpdOuyHNVdadjd40SEku9zufrHSq96-6_7lWRArSvVjUjHmv9smsrSm_mEbyiROo3cNoSmAAQapQgA7c"/>
+<img class="w-7 h-7 rounded-full ring-2 ring-surface-container-lowest object-cover" data-alt="Portrait of an engineering undergraduate student wearing headphones in a modern bright research library." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCe-bRAGm_Gy86G9jcnr8R5IksyEZMAKYxOOADvJzOtMS9v7fEW44hI9pwu87lxp5GUvm_podO0s1S154wRzDSvQegzOy44geNOhZkQsF76NGBjDujNISU3GEjHx2_MRbPU58T0i56jY_OB1ewxAvCVinkq1CQmxbWklcD1ygI7ZzO73cJhe9z2uzpGpWJD3pU9QTVJ_Py6uNARTN4xg8M6xtUAa42XlZgBy55Ny96u"/>
+<img class="w-7 h-7 rounded-full ring-2 ring-surface-container-lowest object-cover" data-alt="Portrait of a diverse graduate computer science researcher in front of blurred university laboratory monitors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWS6_d0T8GT9d9uFaYaOKnPtX1OoM7CbRVZRkuYPAOYlhhNHqDO8a2HN-x07AIp1BRPBWwFjcraVkuZORMx79XJobkNLnuK6U9NpsClSZIQ_llvHNBmCbrSXnUxQg5OIaT-N1PDVltuaV38EEiyRTriPAXXdoHtMiKUEz2hwmVaXUwHqfGpojJdofO6wTXpCidX_QfMrZTvLcxlGnKj_3wMoGWUQs01AVDkAWYyNp6"/>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-body-md font-semibold leading-none text-on-surface">842 Peers</span>
+<span class="font-body-sm text-[11px] text-on-surface-variant leading-tight">Studying live right now</span>
+</div>
+</div>
+<blockquote class="italic font-body-md text-body-sm text-on-surface-variant border-l-2 pl-space-sm border-primary-container max-w-xs">
+            “Small steps today, big discoveries tomorrow.”
+          </blockquote>
+</div>
+</div>
+<!-- Right Column: Tactile Auth Bento Card -->
+<div class="lg:col-span-6 xl:col-span-5 flex flex-col justify-between p-space-xl rounded-xl bg-surface-container-lowest shadow-xl relative">
+<div class="flex flex-col gap-space-md">
+<!-- Auth Card Header -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase text-secondary tracking-widest" id="auth-portal-tag">STUDENT PORTAL</span>
+<span class="font-label-caps text-[11px] px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant">SSO v2.9</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight" id="auth-main-heading">Student ID Sign In</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Access your coursework, adaptive labs, and peer workspaces.</p>
+</div>
+<!-- One-Click Next-Gen Fast Auth -->
+<div class="flex flex-col sm:flex-row gap-space-sm mt-space-xs">
+<button class="flex-1 flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface transition-all duration-150 active:scale-[0.98] shadow-sm" onclick="triggerSSO()" type="button">
+<span class="material-symbols-outlined text-[20px] text-secondary">account_balance</span>
+<span class="font-label-caps text-label-caps uppercase tracking-wider">Institutional SSO</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-space-xs px-space-md py-space-sm rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface transition-all duration-150 active:scale-[0.98] shadow-sm" onclick="triggerPasskey()" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">fingerprint</span>
+<span class="font-label-caps text-label-caps uppercase tracking-wider">Passkey / FaceID</span>
+</button>
+</div>
+<!-- Divider -->
+<div class="relative flex items-center my-space-xs">
+<div class="w-full bg-surface-container-high h-[1px]"></div>
+<span class="absolute left-1/2 -translate-x-1/2 bg-surface-container-lowest px-space-md text-[11px] font-label-caps uppercase text-on-surface-variant tracking-wider whitespace-nowrap">
+              or continue with university credentials
+            </span>
+</div>
+<!-- Credentials Form -->
+<form class="flex flex-col gap-space-md" id="auth-form" onsubmit="handleAuthSubmit(event)">
+<!-- Student ID / Email Field -->
+<div class="flex flex-col gap-1">
+<label class="font-label-caps text-label-caps uppercase text-on-surface tracking-wider" for="student-id">
+                Student ID or University Email
+              </label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant pointer-events-none">
+                  badge
+                </span>
+<input class="w-full pl-11 pr-space-md py-3 rounded-full bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-on-background transition-all" id="student-id" placeholder="zian.surani@celtm.stanford.edu" required="" type="text"/>
+</div>
+</div>
+<!-- Password / Security Key Field -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="font-label-caps text-label-caps uppercase text-on-surface tracking-wider" for="security-key">
+                  Security Key / Password
+                </label>
+<a class="font-body-sm text-body-sm text-secondary hover:text-primary transition-colors underline-offset-4 hover:underline" href="#forgot">
+                  Forgot Key?
+                </a>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant pointer-events-none">
+                  lock_open
+                </span>
+<input class="w-full pl-11 pr-11 py-3 rounded-full bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-on-background transition-all" id="security-key" placeholder="••••••••••••••••" required="" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute right-space-md text-on-surface-variant hover:text-on-surface transition-colors focus:outline-none" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[20px]" id="password-toggle-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Keep Session Active Toggle -->
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-space-sm cursor-pointer select-none">
+<input checked="" class="sr-only peer" id="trusted-device" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-variant peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface-container-lowest after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-secondary relative"></div>
+<span class="font-body-md text-body-sm text-on-surface">Keep active on trusted device</span>
+</label>
+<span class="hidden sm:inline font-label-caps text-[11px] text-on-surface-variant uppercase">30-day token</span>
+</div>
+<!-- Submit Primary CTA -->
+<button class="w-full mt-space-xs py-3.5 px-space-lg rounded-full bg-primary-container text-on-primary-container font-headline-sm text-headline-sm font-semibold hover:bg-primary-container/90 transition-all duration-200 flex items-center justify-center gap-space-sm shadow-md active:scale-[0.99]" id="submit-btn" type="submit">
+<span>Authenticate &amp; Enter Workspace</span>
+<span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</form>
+</div>
+<!-- Quick Access Pre-fill Pills (Bento Footer) -->
+<div class="mt-space-lg pt-space-md border-t-0 flex flex-col gap-space-xs">
+<span class="font-label-caps text-[11px] uppercase text-on-surface-variant tracking-wider">Fast Access Sandbox</span>
+<div class="flex flex-wrap gap-space-xs">
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low hover:bg-primary-fixed/50 text-on-surface font-body-sm text-body-sm flex items-center gap-space-xs transition-colors" onclick="prefillCredentials('zian.surani@celtm.stanford.edu', 'honors-cohort-2025')" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+<span>Demo: Zian Surani (Honors)</span>
+</button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-fixed/60 text-on-surface font-body-sm text-body-sm flex items-center gap-space-xs transition-colors" onclick="prefillCredentials('guest.auditor@celtm.mit.edu', 'auditor-guest-2025')" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">explore</span>
+<span>Guest Explorer Mode</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Security & Institutional Compliance Bar -->
+<div class="w-full flex flex-col lg:flex-row items-center justify-between gap-space-md p-space-md rounded-lg bg-surface-container-low/80 backdrop-blur-sm text-on-surface-variant">
+<div class="flex items-center gap-space-sm text-center lg:text-left">
+<span class="material-symbols-outlined text-secondary text-[20px]">shield</span>
+<span class="font-body-sm text-body-sm">
+          Protected by Zero-Trust Federated Encryption • SOC-2 Type II Certified • FERPA &amp; GDPR Compliant
+        </span>
+</div>
+<div class="flex items-center flex-wrap justify-center gap-space-lg font-body-sm text-body-sm">
+<a class="hover:text-on-surface transition-colors underline-offset-4 hover:underline" href="#integrity">Academic Integrity Policy</a>
+<a class="hover:text-on-surface transition-colors underline-offset-4 hover:underline" href="#support">Campus IT Help Desk</a>
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-label-caps text-label-caps uppercase text-on-surface">All Nodes Nominal</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function switchRole(role, btnElement) {
+    const buttons = document.querySelectorAll('.role-btn');
+    buttons.forEach(btn => {
+      btn.className = 'role-btn px-space-md py-space-xs rounded-full font-label-caps text-label-caps text-on-surface-variant hover:text-on-background transition-all duration-200';
+    });
+    btnElement.className = 'role-btn px-space-md py-space-xs rounded-full font-label-caps text-label-caps bg-on-background text-surface-container-lowest transition-all duration-200';
+
+    const heading = document.getElementById('auth-main-heading');
+    const tag = document.getElementById('auth-portal-tag');
+    const input = document.getElementById('student-id');
+
+    if (role === 'student') {
+      heading.innerText = 'Student ID Sign In';
+      tag.innerText = 'STUDENT PORTAL';
+      input.placeholder = 'zian.surani@celtm.stanford.edu';
+    } else if (role === 'faculty') {
+      heading.innerText = 'Faculty & Staff Sign In';
+      tag.innerText = 'FACULTY DIRECT';
+      input.placeholder = 'prof.vasquez@celtm.stanford.edu';
+    } else {
+      heading.innerText = 'Institutional Guest Portal';
+      tag.innerText = 'GUEST ACCESS';
+      input.placeholder = 'research-guest@mit.edu';
+    }
+  }
+
+  function togglePasswordVisibility() {
+    const pwdInput = document.getElementById('security-key');
+    const icon = document.getElementById('password-toggle-icon');
+    if (pwdInput.type === 'password') {
+      pwdInput.type = 'text';
+      icon.innerText = 'visibility_off';
+    } else {
+      pwdInput.type = 'password';
+      icon.innerText = 'visibility';
+    }
+  }
+
+  function prefillCredentials(email, pwd) {
+    const emailField = document.getElementById('student-id');
+    const pwdField = document.getElementById('security-key');
+    emailField.value = email;
+    pwdField.value = pwd;
+    
+    emailField.classList.add('bg-primary-fixed/30');
+    pwdField.classList.add('bg-primary-fixed/30');
+    setTimeout(() => {
+      emailField.classList.remove('bg-primary-fixed/30');
+      pwdField.classList.remove('bg-primary-fixed/30');
+    }, 450);
+  }
+
+  function triggerSSO() {
+    const btn = event.currentTarget;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span class="font-label-caps text-label-caps uppercase">Connecting IdP...</span>';
+    setTimeout(() => {
+      btn.innerHTML = originalText;
+      prefillCredentials('federated.scholar@stanford.edu', 'sso-authorized-session');
+    }, 800);
+  }
+
+  function triggerPasskey() {
+    const btn = event.currentTarget;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-pulse text-[18px]">fingerprint</span><span class="font-label-caps text-label-caps uppercase">Scanning Sensor...</span>';
+    setTimeout(() => {
+      btn.innerHTML = originalText;
+      prefillCredentials('biometric.student@mit.edu', 'hardware-passkey-verified');
+    }, 700);
+  }
+
+  function handleAuthSubmit(event) {
+    event.preventDefault();
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">sync</span><span>Verifying Cryptographic Tokens...</span>';
+    
+    setTimeout(() => {
+      submitBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+      submitBtn.classList.add('bg-secondary', 'text-on-secondary');
+      submitBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Authenticated! Launching Workspace...</span>';
+    }, 1200);
+  }
+</script></main><footer class="w-full bg-surface-container-low/70 backdrop-blur-md shadow-[0_-1px_8px_rgba(0,0,0,0.02)] z-10"><div class="max-w-7xl mx-auto px-margin py-space-md flex flex-col sm:flex-row items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs text-on-surface-variant"><span class="material-symbols-outlined text-[16px] text-tertiary">verified_user</span><span class="font-body-sm text-body-sm">CELTM Federated Identity • 256-Bit TLS End-to-End Encrypted</span></div><div class="flex items-center gap-space-md"><span class="font-label-caps text-label-caps uppercase text-on-surface-variant">© University Learning Technologies</span><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-body-sm text-body-sm text-on-surface-variant">Auth Node Online</span></div></div></div></footer></body></html>

@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CELTM — Capability, in registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=DM+Mono:wght@400;500&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CELTM — two-plate registration system
+   Measured capability prints BLUE. Required capability prints
+   ORANGE. Overlap = you have it. Exposed orange = the gap.
+   ============================================================ */
+:root{
+  --paper:#E7E6E0; --paper-2:#F3F2ED;
+  --ink:#14161A; --ink-soft:#4A4D50; --mute:#84867F;
+  --blue:#1B34B8; --orange:#FF5A26;
+  --rule:rgba(20,22,26,.16); --rule-hard:rgba(20,22,26,.42);
+  --pad:clamp(18px,3.2vw,42px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:"Karla","Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;opacity:.13}
+h1,h2,h3,h4{font-family:"Archivo","Helvetica Neue",Arial,sans-serif;font-variation-settings:'wdth' 118,'wght' 800;
+  text-transform:uppercase;letter-spacing:-.015em;line-height:.94;margin:0}
+.mono{font-family:"DM Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.lbl{font-family:"DM Mono",ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+::selection{background:var(--orange);color:#fff}
+
+.regmark{position:fixed;width:26px;height:26px;z-index:5;opacity:.45;pointer-events:none}
+.regmark::before,.regmark::after{content:"";position:absolute;background:var(--ink)}
+.regmark::before{left:12px;top:0;width:1px;height:26px}
+.regmark::after{top:12px;left:0;height:1px;width:26px}
+.rm-tl{top:14px;left:14px}.rm-tr{top:14px;right:14px}.rm-bl{bottom:14px;left:14px}.rm-br{bottom:14px;right:14px}
+@media(max-width:1000px){.regmark{display:none}}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:262px 1fr;min-height:100vh}
+.rail{border-right:1px solid var(--rule-hard);padding:24px 18px 24px 24px;position:sticky;top:0;height:100vh;overflow:auto;background:var(--paper)}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand .mk{font-family:"Archivo";font-variation-settings:'wdth' 125,'wght' 900;font-size:27px;letter-spacing:-.03em}
+.brand .tm{font-size:9px;letter-spacing:.2em;font-family:"DM Mono",monospace;color:var(--mute)}
+.brand-sub{font-size:11.5px;color:var(--ink-soft);line-height:1.35;margin:6px 0 18px;max-width:190px}
+
+.readiness{border:1px solid var(--rule-hard);padding:10px 11px;margin-bottom:18px;background:var(--paper-2)}
+.readiness .top{display:flex;justify-content:space-between;align-items:baseline}
+.readiness .pct{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:26px;line-height:1}
+.readiness .tg{font-size:10.5px;color:var(--ink-soft);line-height:1.3;margin-top:5px;min-height:26px}
+.readiness .mini{height:7px;background:rgba(20,22,26,.1);margin-top:8px;position:relative;isolation:isolate}
+.readiness .mini i{position:absolute;inset:0 auto 0 0;background:var(--blue);mix-blend-mode:multiply;transition:width .6s}
+.readiness .mini u{position:absolute;inset:0 auto 0 0;background:var(--orange);mix-blend-mode:multiply;width:100%}
+
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.step{border-bottom:1px solid var(--rule)}
+.step button{all:unset;display:flex;gap:10px;align-items:flex-start;width:100%;padding:10px 6px;cursor:pointer;transition:padding .12s}
+.step button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.step .n{font-family:"DM Mono",monospace;font-size:10px;color:var(--mute);padding-top:3px;width:16px;flex:none;text-align:center}
+.step .t{font-family:"Archivo";font-variation-settings:'wdth' 100,'wght' 700;text-transform:uppercase;font-size:12.5px;line-height:1.15;display:block}
+.step .h{font-size:10.5px;color:var(--mute);line-height:1.3;margin-top:3px;display:block}
+.step[data-open="0"] .t,.step[data-open="0"] .n{opacity:.42}
+.step[data-open="0"] .h{opacity:.42}
+.step[data-active="1"]{background:var(--ink)}
+.step[data-active="1"] .t{color:var(--paper)}
+.step[data-active="1"] .n,.step[data-active="1"] .h{color:rgba(255,255,255,.62)}
+.step .n[data-done="1"]{color:var(--blue)}
+.step[data-group="1"]{border-top:2px solid var(--ink);margin-top:16px;position:relative;padding-top:15px}
+.step[data-group="1"]::before{content:"Ongoing loop";position:absolute;top:2px;left:0;font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.rail-foot{margin-top:20px;padding-top:14px;border-top:1px solid var(--rule)}
+.plate-toggle{display:flex;border:1px solid var(--rule-hard);width:fit-content;margin-top:8px}
+.plate-toggle button{all:unset;cursor:pointer;padding:5px 9px;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;border-right:1px solid var(--rule-hard)}
+.plate-toggle button:last-child{border-right:0}
+.plate-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.plate-toggle button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.rail-links{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.rail-links button{all:unset;cursor:pointer;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid transparent;width:fit-content}
+.rail-links button:hover{color:var(--blue);border-bottom-color:var(--blue)}
+.rail-links button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+main{padding:var(--pad) var(--pad) 100px;max-width:1080px}
+.view{display:none;animation:rise .38s cubic-bezier(.2,.7,.3,1) both}
+.view[data-on="1"]{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.head{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:24px}
+.eyebrow{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.eyebrow .tag{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:3px 7px}
+.head h1{font-size:clamp(30px,5.2vw,56px);font-variation-settings:'wdth' 122,'wght' 850}
+.head p{max-width:58ch;color:var(--ink-soft);margin:12px 0 0}
+
+.card{background:var(--paper-2);border:1px solid var(--rule-hard);padding:17px}
+.card h3{font-size:14px;font-variation-settings:'wdth' 100,'wght' 750;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+
+button.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--paper);
+  padding:12px 20px;font-family:"Archivo";font-variation-settings:'wdth' 105,'wght' 750;text-transform:uppercase;
+  font-size:12.5px;letter-spacing:.05em;transition:transform .12s,background .12s}
+button.btn:hover{background:var(--blue);transform:translate(-1px,-1px)}
+button.btn:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+button.btn[disabled]{opacity:.28;cursor:not-allowed;transform:none;background:var(--ink)}
+button.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule-hard)}
+button.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+button.btn.sm{padding:8px 13px;font-size:11px}
+.arw{font-family:"DM Mono",monospace;font-size:14px}
+.actions{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actions .note{font-size:12px;color:var(--mute);max-width:38ch}
+
+/* ---------- intake ---------- */
+.intake-tools{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+@media(max-width:860px){.intake-tools{grid-template-columns:1fr}}
+.dropzone{border:2px dashed var(--rule-hard);padding:24px 20px;text-align:center;background:var(--paper-2);cursor:pointer;transition:background .15s,border-color .15s}
+.dropzone:hover,.dropzone[data-drag="1"]{background:var(--ink);border-color:var(--orange)}
+.dropzone:hover .big,.dropzone[data-drag="1"] .big{color:var(--paper)}
+.dropzone:hover p,.dropzone[data-drag="1"] p{color:rgba(255,255,255,.65)}
+.dropzone:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.dropzone .big{font-family:"Archivo";font-variation-settings:'wdth' 120,'wght' 800;text-transform:uppercase;font-size:19px}
+.dropzone p{color:var(--ink-soft);font-size:12.5px;margin:8px auto 0;max-width:40ch}
+.linkbox label{display:block}
+.inp{width:100%;border:1px solid var(--rule-hard);background:var(--paper);padding:11px 13px;font-family:"Karla",sans-serif;font-size:14px;color:var(--ink)}
+.inp:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.hintrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{all:unset;cursor:pointer;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule-hard);padding:5px 8px}
+.chip:hover{background:var(--ink);color:var(--paper)}
+.chip:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.chip[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.artifacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px;margin-top:16px}
+.art{position:relative;text-align:left;background:var(--paper-2);border:1px solid var(--rule-hard);padding:13px;transition:transform .14s,box-shadow .14s}
+.art:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.art .kind{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:8px}
+.art .ico{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.12em;color:var(--blue)}
+.art .ttl{font-family:"Archivo";font-variation-settings:'wdth' 100,'wght' 700;font-size:13.5px;text-transform:none;letter-spacing:0;line-height:1.2;word-break:break-word}
+.art .meta{font-size:11.5px;color:var(--mute);margin-top:5px;line-height:1.35}
+.art .ctl{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.art .ctl button{all:unset;cursor:pointer;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border:1px solid var(--rule-hard)}
+.art .ctl button:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.art .ctl button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.art[data-added="1"]{background:var(--ink);border-color:var(--ink)}
+.art[data-added="1"] .ttl{color:var(--paper)}
+.art[data-added="1"] .meta{color:rgba(255,255,255,.55)}
+.art[data-added="1"] .ico{color:#93A3FF}
+.art[data-added="1"] .ctl button{border-color:rgba(255,255,255,.35);color:var(--paper)}
+.art[data-added="1"]:hover{box-shadow:3px 3px 0 var(--orange)}
+.art .sigedit{margin-top:10px;padding-top:9px;border-top:1px solid var(--rule);display:none}
+.art[data-edit="1"] .sigedit{display:block}
+.art[data-added="1"] .sigedit{border-top-color:rgba(255,255,255,.2)}
+.art .sigedit .lbl{font-size:9px}
+.art[data-added="1"] .sigedit .lbl{color:rgba(255,255,255,.55)}
+.scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(27,52,184,.3),transparent);transform:translateY(-100%)}
+.art[data-scanning="1"] .scan{animation:scan .8s ease-in-out}
+@keyframes scan{to{transform:translateY(100%)}}
+
+.ledger{margin-top:18px;border:1px solid var(--rule-hard);background:var(--paper-2)}
+.ledger-h{display:flex;justify-content:space-between;align-items:baseline;padding:11px 14px;border-bottom:1px solid var(--rule);gap:10px;flex-wrap:wrap}
+.ledger-h b{font-family:"Archivo";font-variation-settings:'wdth' 100,'wght' 750;font-size:12.5px;text-transform:uppercase}
+.sig{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 14px;border-bottom:1px solid var(--rule);font-size:12.5px}
+.sig:last-child{border-bottom:0}
+.sig .from{color:var(--mute);font-size:11px;display:block;margin-top:2px}
+.sig .dims{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.08em;color:var(--blue);white-space:nowrap}
+.empty{padding:24px 14px;text-align:center;color:var(--mute);font-size:13px}
+
+/* ---------- plates ---------- */
+.plates{background:var(--paper-2);border:1px solid var(--rule-hard);padding:16px 18px 18px;isolation:isolate}
+.plates-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:14px}
+.key{display:flex;gap:14px;flex-wrap:wrap}
+.key span{display:flex;align-items:center;gap:6px;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.key i{width:14px;height:9px;display:block}
+.k-blue{background:var(--blue)}.k-or{background:var(--orange)}.k-ov{background:#141019}
+.row{display:grid;grid-template-columns:152px 1fr 52px;gap:12px;align-items:center;margin-bottom:8px}
+button.row{cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;width:100%}
+button.row:hover .name{color:var(--blue)}
+button.row:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.row .name{font-size:12px;line-height:1.15;font-weight:500}
+.row .name em{display:block;font-family:"DM Mono",monospace;font-style:normal;font-size:9px;letter-spacing:.12em;color:var(--mute)}
+.track{position:relative;height:19px;background:rgba(20,22,26,.07);overflow:hidden}
+.bar{position:absolute;top:0;bottom:0;left:0;transition:width .7s cubic-bezier(.2,.75,.25,1)}
+.bar.tgt{background:var(--orange);mix-blend-mode:multiply}
+.bar.msr{background:var(--blue);mix-blend-mode:multiply}
+.plates[data-plate="blue"] .bar.tgt{opacity:0}
+.plates[data-plate="orange"] .bar.msr{opacity:0}
+.row .num{font-family:"DM Mono",monospace;font-size:12px;text-align:right}
+.row .num s{text-decoration:none;color:var(--orange);font-size:10px;display:block}
+.row .num u{text-decoration:none;color:var(--blue);font-size:10px;display:block}
+.tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(20,22,26,.16)}
+@media(max-width:640px){.row{grid-template-columns:104px 1fr 46px}}
+
+/* ---------- fit ---------- */
+.fitrow{display:grid;grid-template-columns:32px 1fr 180px 92px;gap:14px;align-items:center;border:1px solid var(--rule-hard);
+  background:var(--paper-2);padding:13px 15px;cursor:pointer;text-align:left;transition:transform .14s,box-shadow .14s;width:100%;margin-bottom:9px}
+.fitrow:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--blue)}
+.fitrow:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.fitrow[data-sel="1"]{background:var(--ink);border-color:var(--ink);box-shadow:3px 3px 0 var(--orange)}
+.fitrow[data-sel="1"] .cn{color:var(--paper)}
+.fitrow[data-sel="1"] .cw,.fitrow[data-sel="1"] .rk{color:rgba(255,255,255,.6)}
+.rk{font-family:"DM Mono",monospace;font-size:11px;color:var(--mute)}
+.cn{font-family:"Archivo";font-variation-settings:'wdth' 100,'wght' 750;font-size:15px;text-transform:uppercase;display:block}
+.cw{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.35;display:block}
+.spark{display:flex;gap:3px;align-items:flex-end;height:34px}
+.spark div{flex:1;background:var(--blue);position:relative;min-height:1px}
+.spark div i{position:absolute;left:0;right:0;bottom:100%;background:var(--orange);display:block}
+.fitpct{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:27px;text-align:right;line-height:1}
+.fitpct sub{font-family:"DM Mono",monospace;font-size:9px;vertical-align:2px;letter-spacing:.1em}
+@media(max-width:760px){.fitrow{grid-template-columns:26px 1fr 74px}.spark{display:none}}
+.goalbox{border:1px solid var(--rule-hard);background:var(--paper-2);padding:16px;margin-top:20px}
+.goalbox .r{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.goalbox .r .inp{flex:1;min-width:230px;width:auto}
+
+/* ---------- assessment ---------- */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pbar{height:5px;background:rgba(20,22,26,.12);position:relative;margin-bottom:20px}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);transition:width .35s}
+.q{border:1px solid var(--rule-hard);background:var(--paper-2);padding:20px}
+.q .layer{display:inline-block;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;background:var(--orange);color:#fff;padding:3px 7px;margin-bottom:12px}
+.q .stem{font-family:"Archivo";font-variation-settings:'wdth' 108,'wght' 700;font-size:clamp(17px,2.3vw,22px);text-transform:none;letter-spacing:-.005em;line-height:1.24}
+.q .ctx{font-size:13.5px;color:var(--ink-soft);margin-top:10px;max-width:62ch}
+.opts{margin-top:18px;display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;display:grid;grid-template-columns:26px 1fr;gap:11px;border:1px solid var(--rule-hard);
+  padding:13px 15px;font-size:14px;line-height:1.4;transition:background .12s,transform .12s,color .12s}
+.opt:hover{background:var(--ink);color:var(--paper);transform:translateX(3px)}
+.opt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.opt .k{font-family:"DM Mono",monospace;font-size:11px;color:var(--blue)}
+.opt:hover .k{color:var(--orange)}
+.opt[data-chosen="1"]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.opt[data-chosen="1"] .k{color:#fff}
+.qnav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.readout{margin-top:16px;display:flex;gap:14px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--rule)}
+.readout div{font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.readout b{color:var(--ink)}
+.review{border:1px solid var(--rule-hard);background:var(--paper-2);margin-top:14px}
+.rev{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--rule);font-size:12.5px}
+.rev:last-child{border-bottom:0}
+.rev .rs{font-family:"DM Mono",monospace;font-size:11px}
+.rev button{all:unset;cursor:pointer;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;border:1px solid var(--rule-hard);padding:4px 8px}
+.rev button:hover{background:var(--ink);color:var(--paper)}
+.rev button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+/* ---------- reading ---------- */
+.gaps{display:grid;gap:9px;margin-top:14px}
+.gap{display:grid;grid-template-columns:8px 1fr auto;gap:14px;align-items:center;border:1px solid var(--rule-hard);
+  background:var(--paper-2);padding:12px 15px;cursor:pointer;text-align:left;width:100%;transition:transform .13s,box-shadow .13s}
+.gap:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--orange)}
+.gap:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.gap .sev{align-self:stretch}
+.gap .gn{font-family:"Archivo";font-variation-settings:'wdth' 100,'wght' 700;font-size:13.5px;text-transform:uppercase;display:block}
+.gap .gd{font-size:12.5px;color:var(--ink-soft);margin-top:4px;max-width:64ch;display:block}
+.gap .gm{font-family:"DM Mono",monospace;font-size:11px;text-align:right;white-space:nowrap}
+.gap .gm span{display:block;font-size:9px;letter-spacing:.1em;color:var(--mute)}
+.strengths{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:10px;margin-top:12px}
+.str{border:1px solid var(--blue);padding:13px 15px;background:var(--paper-2);text-align:left;cursor:pointer;transition:transform .13s,box-shadow .13s;width:100%}
+.str:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--blue)}
+.str:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.str b{font-family:"Archivo";font-variation-settings:'wdth' 100,'wght' 750;font-size:13px;text-transform:uppercase;display:block}
+.str p{margin:5px 0 0;font-size:12px;color:var(--ink-soft);line-height:1.4}
+.str .pc{font-family:"DM Mono",monospace;font-size:11px;color:var(--blue)}
+
+/* ---------- roadmap ---------- */
+.phase{margin-bottom:24px}
+.phase-h{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:7px;margin-bottom:8px}
+.phase-h h3{font-size:19px;font-variation-settings:'wdth' 115,'wght' 800}
+.phase-h .wk{font-family:"DM Mono",monospace;font-size:10.5px;color:var(--mute);letter-spacing:.1em}
+.mile{display:grid;grid-template-columns:28px 1fr 158px;gap:14px;border-bottom:1px solid var(--rule);padding:14px 0;align-items:start}
+.mile:last-child{border-bottom:0}
+.tick-btn{all:unset;cursor:pointer;width:22px;height:22px;border:1.5px solid var(--rule-hard);display:grid;place-items:center;
+  font-family:"DM Mono",monospace;font-size:12px;margin-top:2px}
+.tick-btn:hover{border-color:var(--blue);background:rgba(27,52,184,.08)}
+.tick-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mile[data-done="1"] .tick-btn{background:var(--blue);border-color:var(--blue);color:#fff}
+.mile[data-done="1"] .mt{text-decoration:line-through;text-decoration-thickness:1px;color:var(--mute)}
+.mile[data-done="1"] .md{opacity:.6}
+.mile .mt{font-family:"Archivo";font-variation-settings:'wdth' 102,'wght' 700;font-size:15px;text-transform:none;letter-spacing:0}
+.mile .md{font-size:13px;color:var(--ink-soft);margin-top:5px;max-width:58ch}
+.mile .proof{margin-top:8px;font-size:11.5px;display:flex;gap:7px;align-items:baseline;flex-wrap:wrap}
+.mile .proof em{font-family:"DM Mono",monospace;font-style:normal;font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--orange)}
+.mile .rt{text-align:right}
+.mile .rt .lift{font-family:"Archivo";font-variation-settings:'wdth' 115,'wght' 800;font-size:21px;color:var(--blue)}
+.mile .rt .lb{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+@media(max-width:700px){.mile{grid-template-columns:28px 1fr}.mile .rt{grid-column:2;text-align:left}}
+.roadbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--rule-hard);background:var(--paper-2);padding:12px 15px;margin-bottom:20px}
+.roadbar .big{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:24px;line-height:1}
+.roadbar .grow{flex:1;min-width:160px}
+.roadbar .trk{height:7px;background:rgba(20,22,26,.12);position:relative;margin-top:6px}
+.roadbar .trk i{position:absolute;inset:0 auto 0 0;background:var(--blue);transition:width .5s}
+
+/* ---------- passport ---------- */
+.passport{background:var(--paper-2);border:1px solid var(--ink);position:relative;overflow:hidden}
+.pp-top{background:var(--ink);color:var(--paper);padding:20px 24px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.pp-top .mk{font-family:"Archivo";font-variation-settings:'wdth' 125,'wght' 900;font-size:24px;letter-spacing:-.03em}
+.pp-top .sub{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.18em;color:rgba(255,255,255,.62);margin-top:4px}
+.pp-top .no{font-family:"DM Mono",monospace;font-size:11px;text-align:right;letter-spacing:.06em}
+.pp-top .no span{display:block;font-size:9px;color:rgba(255,255,255,.55);letter-spacing:.15em}
+.pp-body{padding:22px 24px 24px}
+.pp-holder{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border-bottom:1px solid var(--rule);padding-bottom:16px;margin-bottom:16px}
+.pp-holder .v{font-family:"Archivo";font-variation-settings:'wdth' 105,'wght' 750;font-size:15px;text-transform:uppercase;margin-top:3px;display:block}
+.pp-holder .lbl{display:block}
+.pp-dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:1px;background:var(--rule-hard);border:1px solid var(--rule-hard)}
+.pp-dim{background:var(--paper-2);padding:12px 13px}
+.pp-dim .dn{font-size:11.5px;line-height:1.2;min-height:28px}
+.pp-dim .dv{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:29px;line-height:1;margin-top:5px}
+.pp-dim .tier{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;margin-top:6px;display:inline-block;padding:2px 5px}
+.t2{background:var(--blue);color:#fff}.t1{background:rgba(27,52,184,.16);color:var(--blue)}.t0{background:rgba(20,22,26,.1);color:var(--mute)}
+.pp-foot{display:grid;grid-template-columns:1fr 110px;gap:20px;align-items:end;margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+.pp-foot ul{margin:8px 0 0;padding-left:16px;font-size:12px;color:var(--ink-soft);line-height:1.55}
+.stamp{border:2px solid var(--orange);color:var(--orange);padding:9px;text-align:center;transform:rotate(-6deg);
+  font-family:"Archivo";font-variation-settings:'wdth' 100,'wght' 800;text-transform:uppercase;font-size:11px;line-height:1.15}
+.stamp em{display:block;font-family:"DM Mono",monospace;font-style:normal;font-size:8.5px;letter-spacing:.08em;margin-top:4px;opacity:.85}
+@media(max-width:640px){.pp-holder{grid-template-columns:1fr 1fr}}
+
+/* ---------- opportunities ---------- */
+.oppbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+
+/* ---------- freshness / decay ---------- */
+.horizon{border:1px solid var(--rule-hard);background:var(--ink);color:var(--paper-2);padding:14px 16px;margin-bottom:18px}
+.horizon .hr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.horizon .lbl{color:rgba(243,242,237,.55)}
+.horizon .at{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:21px;line-height:1;min-width:132px}
+.horizon input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:190px;height:22px;background:transparent;cursor:pointer}
+.horizon input[type=range]::-webkit-slider-runnable-track{height:2px;background:rgba(243,242,237,.3)}
+.horizon input[type=range]::-moz-range-track{height:2px;background:rgba(243,242,237,.3)}
+.horizon input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;background:var(--orange);margin-top:-6.5px;border-radius:0;transform:rotate(45deg)}
+.horizon input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;background:var(--orange);border-radius:0;transform:rotate(45deg)}
+.horizon p{margin:11px 0 0;font-size:12px;color:rgba(243,242,237,.62);max-width:64ch;line-height:1.45}
+
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:0;border:1px solid var(--rule-hard);margin-bottom:18px;background:var(--paper-2)}
+.dstat{padding:12px 14px;border-right:1px solid var(--rule)}
+.dstat:last-child{border-right:0}
+.dstat .v{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:25px;line-height:1}
+.dstat .v[data-neg="1"]{color:var(--orange)}
+.dstat .lbl{margin-top:5px;display:block}
+
+.decayrow{display:grid;grid-template-columns:1fr 148px 96px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule)}
+.decayrow:last-child{border-bottom:0}
+.decayrow .nm{font-size:13.5px;font-weight:700}
+.decayrow .nm em{font-style:normal;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.1em;color:var(--mute);margin-left:7px}
+.decayrow .hl{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-top:3px;display:block}
+.decayrow .trk{height:8px;background:rgba(20,22,26,.1);position:relative;isolation:isolate}
+.decayrow .trk i{position:absolute;inset:0 auto 0 0;mix-blend-mode:multiply;transition:width .4s}
+.decayrow .trk i.now{background:var(--blue)}
+.decayrow .trk i.was{background:rgba(27,52,184,.25)}
+.decayrow .trk u{position:absolute;top:-3px;width:2px;height:14px;background:var(--orange);transition:left .4s}
+.decayrow .nums{font-family:"DM Mono",monospace;font-size:11.5px;letter-spacing:.05em;margin-top:5px;display:flex;justify-content:space-between;color:var(--mute)}
+.decayrow .delta{font-family:"Archivo";font-variation-settings:'wdth' 112,'wght' 800;font-size:19px;text-align:right}
+.decayrow .delta[data-neg="1"]{color:var(--orange)}
+.decayrow .delta[data-neg="0"]{color:var(--blue)}
+.decayrow .rw{margin-top:6px;display:block;width:100%;font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.11em;
+  text-transform:uppercase;border:1px solid var(--rule-hard);background:transparent;color:var(--ink);padding:5px;cursor:pointer}
+.decayrow .rw:hover{background:var(--ink);color:var(--paper-2)}
+.decayrow .rw[disabled]{opacity:.35;cursor:not-allowed}
+.dchart{background:var(--paper-2);border:1px solid var(--rule-hard);padding:16px 18px;margin-bottom:18px}
+.dchart svg{width:100%;height:212px;display:block}
+.dkey{display:flex;gap:18px;flex-wrap:wrap;margin-top:11px}
+.dkey span{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.dkey i{display:inline-block;width:15px;height:2px;margin-right:7px;vertical-align:4px}
+@media(max-width:720px){.decayrow{grid-template-columns:1fr 84px}.decayrow .trk{grid-column:1/-1}}
+.opp{border:1px solid var(--rule-hard);background:var(--paper-2);padding:15px 17px;margin-bottom:10px}
+.opp-top{display:grid;grid-template-columns:1fr 150px;gap:16px;align-items:center}
+.opp .on{font-family:"Archivo";font-variation-settings:'wdth' 102,'wght' 750;font-size:15px;text-transform:uppercase}
+.opp .oc{font-size:11.5px;color:var(--mute);margin-top:3px}
+.opp .ob{font-size:12.5px;color:var(--ink-soft);margin-top:8px}
+.opp .ob b{color:var(--orange);font-weight:700}
+.opp .meter{text-align:right}
+.opp .meter .p{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:26px;line-height:1}
+.opp .meter .s{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.opp[data-open="1"]{border-color:var(--blue);border-width:2px}
+.opp[data-open="1"] .meter .p{color:var(--blue)}
+.opp-detail{display:none;margin-top:14px;padding-top:13px;border-top:1px solid var(--rule)}
+.opp[data-exp="1"] .opp-detail{display:block}
+.opp .octl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+@media(max-width:640px){.opp-top{grid-template-columns:1fr}.opp .meter{text-align:left}}
+
+/* ---------- 08 briefing ---------- */
+.issue{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:16px}
+.issue .no{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:26px;line-height:1}
+.issue .prog{font-family:"DM Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);text-align:right}
+.item{border:1px solid var(--rule-hard);background:var(--paper-2);padding:15px 17px;margin-bottom:10px;position:relative}
+.item[data-read="1"]{opacity:.5}
+.item .flag{display:inline-block;font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;padding:3px 7px;margin-bottom:9px}
+.f-bar{background:var(--orange);color:#fff}
+.f-gap{background:var(--blue);color:#fff}
+.f-aware{background:rgba(20,22,26,.12);color:var(--ink-soft)}
+.item .it{font-family:"Archivo";font-variation-settings:'wdth' 104,'wght' 750;font-size:16px;text-transform:none;letter-spacing:-.005em;line-height:1.22}
+.item .src{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-top:6px}
+.item .sum{font-size:13.5px;color:var(--ink-soft);margin-top:9px;max-width:64ch}
+.item .why{font-size:12px;margin-top:9px;padding-left:11px;border-left:2px solid var(--blue);color:var(--ink)}
+.item .why em{font-style:normal;font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);display:block;margin-bottom:2px}
+.item.bar .why{border-left-color:var(--orange)}
+.item .ictl{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.cleared{border:2px solid var(--blue);background:var(--paper-2);padding:26px 20px;text-align:center}
+.cleared .big{font-family:"Archivo";font-variation-settings:'wdth' 118,'wght' 850;font-size:26px;text-transform:uppercase}
+.cleared p{font-size:13px;color:var(--ink-soft);margin:9px auto 0;max-width:46ch}
+
+/* ---------- 09 practice ---------- */
+.prob{border:1px solid var(--rule-hard);background:var(--paper-2);padding:15px 17px;margin-bottom:10px}
+.prob-top{display:grid;grid-template-columns:1fr 120px;gap:14px;align-items:start}
+.prob .pt{font-family:"Archivo";font-variation-settings:'wdth' 104,'wght' 750;font-size:16px;text-transform:none;letter-spacing:-.005em;line-height:1.22}
+.prob .porg{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin-top:5px}
+.prob .pb{font-size:13px;color:var(--ink-soft);margin-top:9px;max-width:62ch}
+.prob .pmeta{text-align:right}
+.prob .pmeta .dots{font-family:"DM Mono",monospace;font-size:13px;color:var(--orange);letter-spacing:.1em}
+.prob .pmeta .hrs{font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-top:3px}
+.prob-detail{display:none;margin-top:13px;padding-top:12px;border-top:1px solid var(--rule)}
+.prob[data-exp="1"] .prob-detail{display:block}
+.prob[data-solved="1"]{border-color:var(--blue);border-width:2px}
+.prob .crit{margin:8px 0 0;padding-left:16px;font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.prob .pctl{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.constraint{border-left:2px solid var(--orange);padding-left:11px;font-size:12.5px;margin-top:10px}
+.constraint em{font-style:normal;font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);display:block;margin-bottom:2px}
+@media(max-width:640px){.prob-top{grid-template-columns:1fr}.prob .pmeta{text-align:left}}
+.subform label{display:block;margin-top:12px}
+.subform textarea{width:100%;min-height:88px;border:1px solid var(--rule-hard);background:var(--paper);padding:10px 12px;font-family:"Karla",sans-serif;font-size:13.5px;color:var(--ink);resize:vertical}
+.subform textarea:focus,.subform .inp:focus{outline:2px solid var(--blue);outline-offset:-1px}
+
+/* ---------- drawer + modal ---------- */
+.scrim{position:fixed;inset:0;background:rgba(20,22,26,.44);z-index:940;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim[data-on="1"]{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);background:var(--paper);z-index:945;
+  border-left:1px solid var(--ink);transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.8,.3,1);overflow:auto;padding:22px}
+.drawer[data-on="1"]{transform:none}
+.drawer h3{font-size:20px;font-variation-settings:'wdth' 115,'wght' 820;max-width:16ch}
+.drawer .close{all:unset;cursor:pointer;position:absolute;top:16px;right:18px;font-family:"DM Mono",monospace;font-size:15px;padding:4px 8px;border:1px solid var(--rule-hard)}
+.drawer .close:hover{background:var(--ink);color:var(--paper)}
+.drawer .close:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.trace{margin-top:16px}
+.trace-sec{margin-bottom:18px}
+.trace-sec .lbl{display:block;margin-bottom:7px}
+.trace-item{border-left:2px solid var(--blue);padding:7px 0 7px 11px;margin-bottom:7px;font-size:12.5px;line-height:1.4}
+.trace-item span{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+.trace-item b{font-family:"DM Mono",monospace;font-size:10.5px;color:var(--blue);font-weight:500}
+.trace-item.or{border-left-color:var(--orange)}
+.trace-item.or b{color:var(--orange)}
+.calc{border:1px solid var(--rule-hard);background:var(--paper-2);padding:12px;font-family:"DM Mono",monospace;font-size:11px;line-height:1.9}
+.calc u{text-decoration:none;color:var(--mute)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(150%);background:var(--ink);color:var(--paper);
+  padding:11px 18px;z-index:960;font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  transition:transform .3s cubic-bezier(.2,.8,.3,1);max-width:88vw;text-align:center}
+.toast[data-on="1"]{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule-hard)}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:0}
+  .step{border:1px solid var(--rule)}
+  .step .h{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{
+  .rail,.actions,.toast,.regmark,.drawer,.scrim,.head,.oppbar{display:none!important}
+  body::after{display:none!important}
+  .shell{grid-template-columns:1fr}
+  body{background:#fff}
+  .view{display:none!important}.view[data-on="1"]{display:block!important}
+  .passport{border:1px solid #000}
+}
+</style>
+</head>
+<body>
+
+<div class="regmark rm-tl"></div><div class="regmark rm-tr"></div>
+<div class="regmark rm-bl"></div><div class="regmark rm-br"></div>
+
+<div class="shell">
+<aside class="rail">
+  <div class="brand"><span class="mk">CELTM</span><span class="tm">™</span></div>
+  <p class="brand-sub">Capability, printed in two plates. What you can do, against what the work needs.</p>
+
+  <div class="readiness">
+    <div class="top"><span class="lbl">Readiness</span><span class="pct" id="rPct">—</span></div>
+    <div class="tg" id="rTarget">No target set yet.</div>
+    <div class="mini"><u></u><i id="rBar" style="width:0%"></i></div>
+  </div>
+
+  <ol class="steps" id="steps"></ol>
+
+  <div class="rail-foot">
+    <div class="lbl">Proofing</div>
+    <div class="plate-toggle" id="plateToggle">
+      <button data-plate="both" aria-pressed="true">Both</button>
+      <button data-plate="blue" aria-pressed="false">Measured</button>
+      <button data-plate="orange" aria-pressed="false">Target</button>
+    </div>
+    <p style="font-size:10.5px;color:var(--mute);line-height:1.4;margin:9px 0 0">
+      Blue is what your evidence proves. Orange is what the career asks for. The orange still showing is your gap.
+    </p>
+    <div class="rail-links">
+      <button id="lnkExport">Download my data</button>
+      <button id="lnkHow">How scoring works</button>
+      <button id="lnkReset">Reset everything</button>
+    </div>
+  </div>
+</aside>
+
+<main>
+
+<!-- ============ 1 · INTAKE ============ -->
+<section class="view" data-view="intake" data-on="1">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 01</span><span class="lbl">Evidence intake</span></div>
+    <h1>Bring what<br>you've already<br>proved.</h1>
+    <p>Certificates, repositories, profiles, papers, competitions. CELTM reads each one, pulls out the capability signals inside it, and keeps the source attached so every number later can be traced back to a document.</p>
+  </div>
+
+  <div class="intake-tools">
+    <div class="dropzone" id="drop" tabindex="0" role="button" aria-label="Upload files">
+      <div class="big">Drop files here, or click to browse</div>
+      <p>PDF, image, doc or zip. CELTM reads the filename and type to propose signals — you can correct them on the card.</p>
+      <input type="file" id="fileInput" multiple hidden>
+    </div>
+    <div class="card linkbox">
+      <h3>Or paste a profile link</h3>
+      <label class="lbl" for="linkInput">GitHub, LinkedIn, Scholar, arXiv, Kaggle, Behance</label>
+      <div style="display:flex;gap:8px;margin-top:7px;flex-wrap:wrap">
+        <input class="inp" id="linkInput" style="flex:1;min-width:170px" placeholder="https://github.com/yourname">
+        <button class="btn sm" id="linkAdd">Read link</button>
+      </div>
+      <div class="hintrow" id="linkHints"></div>
+    </div>
+  </div>
+
+  <div class="artifacts" id="artifacts"></div>
+
+  <div class="ledger">
+    <div class="ledger-h">
+      <b>Signal ledger</b>
+      <span class="lbl" id="ledgerCount">0 signals · 0 sources</span>
+    </div>
+    <div id="ledgerBody"><div class="empty">No evidence read yet. Add a source above and the signals it contains will appear here.</div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="toFit" disabled>Read my capability <span class="arw">→</span></button>
+    <button class="btn ghost sm" id="addAll">Add all samples</button>
+    <span class="note" id="intakeNote">Add at least three sources.</span>
+  </div>
+</section>
+
+<!-- ============ 2 · FIT ============ -->
+<section class="view" data-view="fit">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 02</span><span class="lbl">Career fit</span></div>
+    <h1>Careers your<br>evidence<br>points at.</h1>
+    <p>Ranked by how much of each role's demand your evidence already covers. Pick one to assess against — or state your own goal below and CELTM builds the target plate for it instead.</p>
+  </div>
+
+  <div class="plates" id="platesFit" data-plate="both">
+    <div class="plates-h">
+      <div><div class="lbl">Registration reading</div>
+        <div class="mono" id="fitTargetName" style="margin-top:3px;color:var(--ink);font-size:12px">Select a career to overlay its plate</div></div>
+      <div class="key"><span><i class="k-blue"></i>Measured</span><span><i class="k-or"></i>Required</span><span><i class="k-ov"></i>In registration</span></div>
+    </div>
+    <div id="platesFitRows"></div>
+    <p class="lbl" style="margin:12px 0 0">Click any dimension name to see the evidence behind it.</p>
+  </div>
+
+  <div id="fitList" style="margin-top:18px"></div>
+
+  <div class="goalbox">
+    <div class="lbl">Or state your own aspiration</div>
+    <div style="font-size:13px;color:var(--ink-soft);margin-top:6px;max-width:62ch">
+      Describe the role you actually want. CELTM builds a target plate for it, and the assessment re-weights toward the dimensions where you're furthest out of registration.
+    </div>
+    <div class="r">
+      <input class="inp" id="goalInput" placeholder="e.g. I want to lead AI adoption for a hospital network" aria-label="Your career aspiration">
+      <button class="btn ghost" id="goalGo">Build target plate</button>
+    </div>
+    <div class="hintrow" id="goalChips"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="toAssess" disabled>Start the assessment <span class="arw">→</span></button>
+    <span class="note" id="fitNote">Pick a career or set a goal first.</span>
+  </div>
+</section>
+
+<!-- ============ 3 · ASSESS ============ -->
+<section class="view" data-view="assess">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 03</span><span class="lbl">Assessment</span></div>
+    <h1>Eight questions,<br>chosen by<br>your gaps.</h1>
+    <p id="assessIntro"></p>
+  </div>
+  <div class="qhead">
+    <span class="lbl" id="qCounter">Question 1 of 8</span>
+    <span class="lbl" id="qTarget"></span>
+  </div>
+  <div class="pbar"><i id="qProgress" style="width:0%"></i></div>
+  <div id="qHolder"></div>
+  <div class="readout" id="qReadout"></div>
+</section>
+
+<!-- ============ 4 · READING ============ -->
+<section class="view" data-view="reading">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 04</span><span class="lbl">Capability reading</span></div>
+    <h1>Where you are.<br>Where the<br>work is.</h1>
+    <p id="readingIntro"></p>
+  </div>
+  <div class="plates" id="platesRead" data-plate="both">
+    <div class="plates-h">
+      <div><div class="lbl">Final reading · evidence + assessment</div>
+        <div class="mono" id="readTargetName" style="margin-top:3px;color:var(--ink);font-size:12px"></div></div>
+      <div class="key"><span><i class="k-blue"></i>Measured</span><span><i class="k-or"></i>Required</span><span><i class="k-ov"></i>In registration</span></div>
+    </div>
+    <div id="platesReadRows"></div>
+    <p class="lbl" style="margin:12px 0 0">Click any dimension name to see the evidence behind it.</p>
+  </div>
+  <h3 style="margin-top:28px;font-size:16px">Strengths — already in registration</h3>
+  <div class="strengths" id="strList"></div>
+  <h3 style="margin-top:26px;font-size:16px">Gaps — ranked by what they cost you</h3>
+  <div class="gaps" id="gapList"></div>
+  <div class="actions">
+    <button class="btn" id="toRoadmap">Build my roadmap <span class="arw">→</span></button>
+    <button class="btn ghost" id="retake">Retake the assessment</button>
+    <button class="btn ghost" id="changeTarget">Change target</button>
+  </div>
+</section>
+
+<!-- ============ 5 · ROADMAP ============ -->
+<section class="view" data-view="roadmap">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 05</span><span class="lbl">Roadmap</span></div>
+    <h1>The shortest<br>route into<br>registration.</h1>
+    <p id="roadIntro"></p>
+  </div>
+  <div class="roadbar" id="roadBar"></div>
+  <div id="roadBody"></div>
+  <div class="actions">
+    <button class="btn" id="toPassport">Issue my Skills Passport <span class="arw">→</span></button>
+    <button class="btn ghost" id="rebuildPlan">Rebuild plan from current reading</button>
+    <span class="note">Tick a milestone when its proof exists. Your reading, passport and open roles all update.</span>
+  </div>
+</section>
+
+<!-- ============ 6 · PASSPORT ============ -->
+<section class="view" data-view="passport">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 06</span><span class="lbl">Skills Passport</span></div>
+    <h1>One document,<br>every claim<br>traceable.</h1>
+    <p>Employers don't get a CV. They get a reading with a verification tier on every dimension, and the evidence behind it one click away.</p>
+  </div>
+  <div class="passport" id="passport"></div>
+  <div class="actions">
+    <button class="btn" id="toOpps">See what this opens <span class="arw">→</span></button>
+    <button class="btn ghost" id="reissue">Re-issue with today's reading</button>
+    <button class="btn ghost" id="verifyBtn">Open verifier view</button>
+    <button class="btn ghost" id="printBtn">Print / save PDF</button>
+    <button class="btn ghost" id="copyLink">Copy verify link</button>
+  </div>
+</section>
+
+<!-- ============ 7 · OPPORTUNITIES ============ -->
+<section class="view" data-view="opps">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 07</span><span class="lbl">Opportunities</span></div>
+    <h1>Roles reading<br>your passport<br>right now.</h1>
+    <p>Employers on Vetta publish the plate they need. These are matched against yours — including the ones you can't reach yet, and exactly what closes them.</p>
+  </div>
+  <div class="oppbar" id="oppFilters">
+    <button class="chip" data-filter="all" aria-pressed="true">All roles</button>
+    <button class="chip" data-filter="open" aria-pressed="false">Open to me</button>
+    <button class="chip" data-filter="near" aria-pressed="false">Within reach</button>
+    <button class="chip" data-filter="saved" aria-pressed="false">Saved</button>
+    <span class="lbl" id="oppCount" style="margin-left:auto"></span>
+  </div>
+  <div id="oppList"></div>
+  <div class="card" style="margin-top:20px">
+    <h3>What changes if you finish the roadmap</h3>
+    <p style="font-size:13.5px;color:var(--ink-soft);margin:0" id="oppProjection"></p>
+  </div>
+  <div class="actions">
+    <button class="btn ghost" id="backRoad">Back to roadmap</button>
+    <button class="btn ghost" id="restart">Start over with different evidence</button>
+  </div>
+</section>
+
+<!-- ============ 8 · BRIEFING ============ -->
+<section class="view" data-view="decay">
+  <div class="head">
+    <h2>Freshness</h2>
+    <p id="decayIntro"></p>
+  </div>
+
+  <div class="horizon">
+    <div class="hr">
+      <span class="lbl">Look ahead</span>
+      <span class="at mono" id="hzLabel" style="font-family:Archivo">Today</span>
+      <input type="range" id="hzSlider" min="0" max="36" value="0" aria-label="Months of look-ahead">
+    </div>
+    <p>Nothing here is a penalty. It is the honest shape of two things happening at once: your capability fading toward a floor, and the required level drifting upward. Both continue whether or not you open this page.</p>
+  </div>
+
+  <div class="dstats" id="dStats"></div>
+
+  <div class="dchart">
+    <svg id="dChart" viewBox="0 0 660 212" preserveAspectRatio="none" role="img" aria-label="Measured capability against required capability over 36 months"></svg>
+    <div class="dkey">
+      <span><i style="background:var(--blue)"></i>Your reading, unattended</span>
+      <span><i style="background:var(--orange)"></i>Required by your target</span>
+      <span><i style="background:var(--ink);opacity:.4"></i>Today</span>
+    </div>
+  </div>
+
+  <div class="plates" style="margin-bottom:18px">
+    <div class="plates-h">
+      <div><span class="lbl">Registration at horizon</span>
+        <div class="mono" id="hzPlateName" style="margin-top:3px;color:var(--ink);font-size:12px"></div></div>
+      <span class="lbl" id="hzFit"></span>
+    </div>
+    <div id="decayRows"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h3>Why the fast ones matter more than the big ones</h3>
+    <p style="font-size:13px;color:var(--ink-soft);margin:0" id="leverageNote"></p>
+  </div>
+
+  <div class="actions">
+    <button class="btn ghost" id="toBriefFromDecay">Weekly briefing <span class="arw">→</span></button>
+    <button class="btn ghost" id="toRoadFromDecay">Back to roadmap</button>
+  </div>
+</section>
+
+<section class="view" data-view="briefing">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 08</span><span class="lbl">Weekly briefing</span></div>
+    <h1>What moved<br>in your line<br>of work.</h1>
+    <p id="briefIntro"></p>
+  </div>
+  <div class="issue">
+    <div><div class="lbl">Issue</div><div class="no" id="issueNo"></div><div class="lbl" id="issueDate" style="margin-top:4px"></div></div>
+    <div class="prog" id="issueProg"></div>
+  </div>
+  <div id="briefBody"></div>
+  <div class="actions">
+    <button class="btn ghost" id="markAllRead">Mark all read</button>
+    <button class="btn ghost" id="toPractice2">Go to practice <span class="arw">→</span></button>
+    <span class="note">Reading never raises your score. Only artifacts do — that's what keeps the passport worth reading.</span>
+  </div>
+</section>
+
+<!-- ============ 9 · PRACTICE ============ -->
+<section class="view" data-view="practice">
+  <div class="head">
+    <div class="eyebrow"><span class="tag">Step 09</span><span class="lbl">Practice</span></div>
+    <h1>Real problems,<br>aimed at<br>your gaps.</h1>
+    <p id="practiceIntro"></p>
+  </div>
+  <div class="oppbar" id="probFilters">
+    <button class="chip" data-pf="gaps" aria-pressed="true">Aimed at my gaps</button>
+    <button class="chip" data-pf="all" aria-pressed="false">All problems</button>
+    <button class="chip" data-pf="quick" aria-pressed="false">Under 6 hours</button>
+    <button class="chip" data-pf="solved" aria-pressed="false">Submitted</button>
+    <span class="lbl" id="probCount" style="margin-left:auto"></span>
+  </div>
+  <div id="probBody"></div>
+  <div class="actions">
+    <button class="btn ghost" id="toBrief2">Back to briefing</button>
+    <button class="btn ghost" id="toRead2">See my reading</button>
+    <span class="note">A submitted solution becomes a verified source in your evidence — it moves the plate.</span>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Detail"><div id="drawerBody"></div></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===================== MODEL ===================== */
+const DIMS=[
+ {id:'ai', n:'Applied AI Fluency',          s:'AIF', hl:9,  drift:2.10, age0:4},
+ {id:'sys',n:'Systems & Engineering Craft', s:'SYS', hl:26, drift:0.70, age0:9},
+ {id:'dat',n:'Data Reasoning',              s:'DAT', hl:30, drift:0.55, age0:12},
+ {id:'fra',n:'Problem Framing',             s:'FRA', hl:44, drift:0.30, age0:7},
+ {id:'com',n:'Communication & Influence',   s:'COM', hl:60, drift:0.15, age0:14},
+ {id:'del',n:'Delivery & Ownership',        s:'DEL', hl:48, drift:0.25, age0:10}
+];
+const DN=id=>DIMS.find(d=>d.id===id);
+
+const SAMPLES=[
+ {id:'deg', ico:'PDF · TRANSCRIPT', t:'B.E. Computer Science, final transcript', m:'8.1 CGPA · DBMS, OS, Networks, ML elective',
+  sig:[['Formal grounding in systems and algorithms','sys',34],['Coursework in statistics and machine learning','dat',26],['Structured problem decomposition','fra',14]]},
+ {id:'git', ico:'LINK · GITHUB', t:'github.com/you', m:'14 public repos · Python, TypeScript · 2 repos above 100 stars',
+  sig:[['Ships working software without supervision','sys',44],['Two RAG projects with eval harnesses','ai',32],['Sustained commit history over 19 months','del',26]]},
+ {id:'lnk', ico:'LINK · LINKEDIN', t:'linkedin.com/in/you', m:'2 internships · 11-post series on applied LLMs',
+  sig:[['Explains technical work to non-technical readers','com',34],['Delivered inside a real team, twice','del',20]]},
+ {id:'crt', ico:'PDF · CERTIFICATE', t:'NPTEL Deep Learning, elite grade', m:'12 weeks · proctored exam · 84%',
+  sig:[['Working knowledge of model training and tuning','ai',33],['Comfortable with vector and matrix reasoning','dat',28]]},
+ {id:'wp',  ico:'PDF · WHITE PAPER', t:'Retrieval quality in low-resource Indian languages', m:'Co-author · 9 pages · workshop track',
+  sig:[['Frames an open problem and defends a method','fra',44],['Designs and reads an evaluation properly','dat',38],['Writes for a technical audience','com',28],['Applies retrieval systems to a hard domain','ai',24]]},
+ {id:'hck', ico:'IMAGE · AWARD', t:'Smart India Hackathon — national finalist', m:'Team of 6 · 36 hours · led the build',
+  sig:[['Delivers under a hard deadline','del',40],['Scopes a problem down to something shippable','fra',24],['Integrates unfamiliar tooling fast','sys',20]]}
+];
+
+const CAREERS=[
+ {id:'appeng',n:'AI Application Engineer',w:'Builds and ships LLM-backed product features end to end.',t:{ai:82,sys:78,dat:58,fra:66,com:56,del:74}},
+ {id:'mleng', n:'ML Research Engineer',   w:'Turns papers into training runs, and training runs into results.',t:{ai:80,sys:66,dat:88,fra:82,com:58,del:62}},
+ {id:'pana',  n:'AI Product Analyst',     w:'Decides what to build by reading behaviour, cost and evidence.',t:{ai:56,sys:40,dat:84,fra:80,com:82,del:66}},
+ {id:'arch',  n:'AI Solutions Architect', w:'Designs the system, the guardrails, and the case for both.',t:{ai:76,sys:86,dat:62,fra:84,com:78,del:80}},
+ {id:'edu',   n:'AI Capability Lead / Educator',w:'Raises the ceiling of an entire team or institution.',t:{ai:72,sys:54,dat:52,fra:70,com:90,del:66}}
+];
+const GOAL_PRESETS=[
+ {k:'lead AI adoption in a hospital network',n:'Clinical AI Adoption Lead',t:{ai:74,sys:48,dat:66,fra:86,com:92,del:78}},
+ {k:'become a founding engineer at a startup',n:'Founding Engineer',t:{ai:78,sys:88,dat:60,fra:80,com:66,del:90}},
+ {k:'teach AI at a university',n:'Faculty — Applied AI',t:{ai:76,sys:56,dat:70,fra:78,com:88,del:60}},
+ {k:'work on AI safety research',n:'AI Safety Researcher',t:{ai:84,sys:64,dat:86,fra:90,com:72,del:58}}
+];
+
+const QUESTIONS=[
+ {d:'ai',layer:'Layer 1 · Capability trait',stem:'Your retrieval chatbot answers correctly in testing and wrongly in production.',
+  ctx:'Same model, same prompt, same index. Support has 40 complaints and your manager wants a fix today.',
+  o:[['Set temperature to 0 and add "be accurate" to the system prompt',30],
+     ['Log the retrieved chunks for the 40 failures and check whether the right document was ever retrieved',95],
+     ['Swap to a larger model and re-run the original test set',52]]},
+ {d:'ai',layer:'Layer 2 · Domain simulation',stem:'A stakeholder asks you to "add AI" to a claims process that takes six days.',
+  ctx:'You have two weeks and no labelled data.',
+  o:[['Fine-tune a model on last year\u2019s claims to predict outcomes',44],
+     ['Map the six days first, find which step holds the queue, then decide if a model helps',96],
+     ['Build a chatbot so claimants can check status themselves',58]]},
+ {d:'ai',layer:'Layer 3 · Evidence probe',stem:'Your repo has an eval harness. What does it actually measure?',
+  ctx:'Drawn from evidence you uploaded.',
+  o:[['Latency and token cost per query',55],
+     ['Retrieval hit rate at k, plus a graded answer score against a fixed question set',95],
+     ['Whether responses look right on a sample of ten',35]]},
+ {d:'sys',layer:'Layer 1 · Capability trait',stem:'Your service is fine at 100 requests a minute and falls over at 400.',
+  ctx:'CPU sits at 30%. Memory is flat.',
+  o:[['Double the instance count and move on',40],
+     ['Look for a shared bottleneck — connection pool, lock, or an external call with no timeout',95],
+     ['Add a cache in front of the endpoint',60]]},
+ {d:'sys',layer:'Layer 2 · Domain simulation',stem:'You inherit a repo with no tests and a bug in production.',
+  ctx:'You also have to change the pricing logic this week.',
+  o:[['Fix the bug carefully by hand and ship it',42],
+     ['Write one failing test that reproduces the bug, fix it, then extend coverage around the pricing path only',94],
+     ['Rewrite the pricing module properly before touching anything',50]]},
+ {d:'sys',layer:'Layer 3 · Evidence probe',stem:'Both of your starred repos are single-author. What breaks first when a second engineer joins?',
+  ctx:'A maturity probe, not a trick.',
+  o:[['Nothing much — the code is clean',30],
+     ['Undocumented assumptions, and a setup only I can run',94],
+     ['Merge conflicts, mostly',52]]},
+ {d:'dat',layer:'Layer 1 · Capability trait',stem:'A model scores 94% accuracy on a fraud dataset where 6% of rows are fraud.',
+  ctx:'The team wants to deploy on Monday.',
+  o:[['94% is strong — deploy with monitoring',22],
+     ['Ask for precision and recall on the fraud class, because always predicting "not fraud" also scores 94%',97],
+     ['Retrain with a bigger model to push past 97%',40]]},
+ {d:'dat',layer:'Layer 2 · Domain simulation',stem:'Signups rose 30% the week you changed the landing page.',
+  ctx:'A national holiday and a paid campaign fell in the same week.',
+  o:[['Report the 30% lift from the page change',25],
+     ['Compare against the same week last year and hold out a slice of traffic before claiming causation',96],
+     ['Run it another week and see if it holds',62]]},
+ {d:'fra',layer:'Layer 1 · Capability trait',stem:'The brief says "our onboarding is broken, build a better wizard."',
+  ctx:'You have the analytics and access to five customers.',
+  o:[['Design a cleaner wizard with fewer steps',44],
+     ['Find where users actually drop out, and ask the five what they were trying to do when they stopped',95],
+     ['Ship the wizard and A/B test it against the old one',63]]},
+ {d:'fra',layer:'Layer 3 · Evidence probe',stem:'Your white paper claims retrieval quality drops in low-resource languages.',
+  ctx:'A reviewer says the result is a tokenisation artefact. This is your own evidence being probed.',
+  o:[['Cite the benchmark scores again — they speak for themselves',30],
+     ['Re-run the experiment with a language-appropriate tokeniser and report both, because the reviewer may be right',97],
+     ['Add a limitations paragraph acknowledging the concern',58]]},
+ {d:'com',layer:'Layer 1 · Capability trait',stem:'You have four minutes with a director who has not read your document.',
+  ctx:'You need approval for a two-month build.',
+  o:[['Walk through the architecture so they understand the work',33],
+     ['Open with the decision you need, what it costs, and what happens if it waits',96],
+     ['Summarise the document from the top',48]]},
+ {d:'com',layer:'Layer 2 · Domain simulation',stem:'You have to tell a client their pilot did not hit its target.',
+  ctx:'It reached 60% of the promised accuracy. You know why.',
+  o:[['Lead with the 60%, the cause, and two options with dates',95],
+     ['Lead with everything that did work, then mention the shortfall',52],
+     ['Wait for the review meeting so you can show the full analysis',30]]},
+ {d:'del',layer:'Layer 1 · Capability trait',stem:'Two of five deliverables will miss Friday.',
+  ctx:'It is Tuesday. Nobody has asked you yet.',
+  o:[['Push hard and try to make it — decide Thursday',34],
+     ['Say so today: what will land, what will not, and a new date for the rest',96],
+     ['Deliver the three and flag the others at the Friday review',48]]},
+ {d:'del',layer:'Layer 3 · Evidence probe',stem:'Your GitHub shows a 19-month commit streak, then a four-month gap.',
+  ctx:'An employer reading your passport sees the same thing.',
+  o:[['Leave it — commit history is a poor measure of anything',40],
+     ['Explain it plainly: what you were doing instead, and what you shipped there',92],
+     ['Backfill the gap with small commits before applying',12]]}
+];
+
+const INTERVENTIONS={
+ ai:[{t:'Ship an evaluated LLM feature, not a demo',d:'Take one of your retrieval projects to a fixed eval set of 60 questions, with hit-rate and graded answers reported before and after each change.',w:4,p:'Public eval report in the repo'},
+     {t:'Put a cost and latency budget on a live endpoint',d:'Instrument one endpoint for tokens, p95 latency and rupees per thousand calls, then cut cost 40% without losing accuracy.',w:3,p:'Before/after benchmark committed'}],
+ sys:[{t:'Make one repo a second engineer can run',d:'Docker, a seed script, a suite that passes on a clean machine, and a contributing guide — then have someone actually try it.',w:3,p:'Green CI and one external contributor'},
+      {t:'Load-test and fix one bottleneck',d:'Find the real ceiling of a service you built, then raise it with a measured change rather than more instances.',w:2,p:'Load-test report with the fix explained'}],
+ dat:[{t:'Run one honest experiment end to end',d:'A hypothesis, a holdout, a pre-registered metric, and a written result — including if the result is null.',w:4,p:'Experiment write-up with raw data'},
+      {t:'Class-imbalance and metric selection drill',d:'Rebuild a classifier on an imbalanced set and defend your precision/recall/PR-AUC choice in writing.',w:2,p:'Notebook with a defended metric choice'}],
+ fra:[{t:'Write three problem statements from one vague brief',d:'Take a real ask, produce three framings with different cost and different owners, and argue for one.',w:2,p:'One-page framing memo'},
+      {t:'Run discovery interviews before building',d:'Five user conversations on one project, with the build decision written down before and after.',w:3,p:'Interview notes and the changed decision'}],
+ com:[{t:'The four-minute decision brief',d:'Practise opening with the decision, the cost, and the consequence of delay. Record yourself three times on three real projects.',w:2,p:'Three recorded briefs with feedback'},
+      {t:'Publish for a non-technical reader',d:'Rewrite your white paper as an 800-word piece a hospital administrator or a dean could act on.',w:3,p:'Published article with reader response'}],
+ del:[{t:'Run one project on visible commitments',d:'Dates published up front, status posted weekly, misses flagged early rather than at the deadline.',w:6,p:'Public project log across six weeks'},
+      {t:'Close the loop on something unfinished',d:'Pick the most conspicuous abandoned thing you own and either finish it or retire it publicly with a reason.',w:2,p:'Shipped release or a written retirement note'}]
+};
+
+/* ---- 08 · briefing pool. kind: bar (moves the requirement), gap (closes one), aware ---- */
+const BRIEF=[
+ {id:'b1',kind:'bar',dim:'ai',delta:5,title:'Employers now ask for eval evidence, not model names',
+  src:'Employer signal · 340 AI postings scanned this week',
+  sum:'Requirement text has shifted from naming frameworks toward asking candidates to show how they measured a system\u2019s output quality. Roughly a third of postings in your target band now name evaluation explicitly.',
+  why:'Your target plate asks for Applied AI Fluency. This raises the bar on it.'},
+ {id:'b2',kind:'bar',dim:'sys',delta:4,title:'Production hardening is moving into junior scope',
+  src:'Employer signal · role-requirement diff, month on month',
+  sum:'Responsibilities that sat with senior engineers a year ago — timeouts, retries, cost ceilings on external calls — are appearing in first-role descriptions.',
+  why:'Systems craft is a named requirement of your target.'},
+ {id:'b3',kind:'bar',dim:'com',delta:6,title:'Non-technical stakeholders are now the primary audience',
+  src:'Employer signal · interview-loop reports',
+  sum:'More loops now include a session where the candidate explains a technical decision to someone outside engineering, scored separately from the technical rounds.',
+  why:'Communication is the heaviest requirement on your current plate.'},
+ {id:'b4',kind:'bar',dim:'dat',delta:5,title:'Reading a result correctly is being tested directly',
+  src:'Employer signal · assessment-format scan',
+  sum:'Screening tasks increasingly present a flawed analysis and ask what is wrong with it, rather than asking the candidate to build a model.',
+  why:'Data Reasoning sits below the level your target asks for.'},
+ {id:'b5',kind:'gap',dim:'ai',hours:5,title:'Build an evaluation harness before you build anything else',
+  src:'Practitioner guide · 40 minutes to read, 4 hours to apply',
+  sum:'A working pattern for fixing a question set, grading answers, and tracking retrieval hit rate so that every later change is measurable.',
+  why:'Closes the gap the briefing above just widened.'},
+ {id:'b6',kind:'gap',dim:'com',hours:3,title:'The four-minute decision brief, worked through',
+  src:'Method note · 20 minutes to read, 3 hours to practise',
+  sum:'Opening with the decision, the cost and the consequence of delay — with three worked transcripts and the common failure modes.',
+  why:'Directly targets your largest gap.'},
+ {id:'b7',kind:'gap',dim:'dat',hours:4,title:'Imbalanced data and the metrics that survive it',
+  src:'Practitioner guide · 30 minutes to read, 3 hours to apply',
+  sum:'Why accuracy misleads on rare-event data, and how to defend a precision, recall or PR-AUC choice in writing.',
+  why:'Matched to your Data Reasoning gap.'},
+ {id:'b8',kind:'gap',dim:'sys',hours:6,title:'Making a repository a second engineer can run',
+  src:'Checklist · 15 minutes to read, 6 hours to apply',
+  sum:'Container, seed script, clean-machine test run, contributing notes — and the order to do them in.',
+  why:'Your evidence shows single-author repositories only.'},
+ {id:'b9',kind:'aware',dim:'fra',title:'Procurement language is shifting toward outcomes',
+  src:'Sector scan · public-sector and enterprise tenders',
+  sum:'Tenders increasingly specify a measurable outcome rather than a technology, which changes who is expected to frame the problem.',
+  why:'Context for your line of work. Nothing on your plate moves.'},
+ {id:'b10',kind:'aware',dim:'del',title:'Hiring loops are getting shorter and more evidence-led',
+  src:'Market scan · time-to-offer across Indian tech',
+  sum:'Fewer rounds, more weight on submitted work. Candidates who arrive with verifiable artifacts are moving faster through the process.',
+  why:'Context for your line of work. Nothing on your plate moves.'},
+ {id:'b11',kind:'aware',dim:'ai',title:'Cost per query is becoming a design constraint, not an afterthought',
+  src:'Practice scan · engineering blogs and postmortems',
+  sum:'Teams are budgeting tokens and latency at design time, and treating a cost regression the way they treat a test failure.',
+  why:'Adjacent to your strongest dimension.'}
+];
+
+/* ---- 09 · problem statements. Solving one produces a verified source ---- */
+const PROBLEMS=[
+ {id:'p1',dim:'ai',also:'dat',d:2,h:6,t:'Your retrieval system is right in testing and wrong in production',
+  org:'Fintech support desk · contributed by a Vetta employer',
+  b:'A support assistant answers policy questions from a 900-document corpus. It passes the internal test set and fails on live queries about recent policy changes.',
+  con:'You may not retrain anything. Diagnosis and retrieval changes only.',
+  c:['A written diagnosis naming the actual failure mode, with evidence','A fixed question set of at least 40 live-style queries','Retrieval hit rate reported before and after your change']},
+ {id:'p2',dim:'ai',also:'sys',d:3,h:10,t:'Cut inference cost by 40% without losing answer quality',
+  org:'Consumer app · contributed by a Vetta employer',
+  b:'An endpoint serving 200k queries a month has become the second largest line in the infrastructure bill. Quality is acceptable and must stay that way.',
+  con:'Answer quality measured on a fixed graded set may not drop more than two points.',
+  c:['Instrumented baseline: tokens, p95 latency, cost per thousand calls','At least two changes tested independently, not together','A written trade-off note on what you rejected and why']},
+ {id:'p3',dim:'dat',also:'fra',d:2,h:5,t:'The 30% lift that may not exist',
+  org:'Growth team · contributed by a Vetta employer',
+  b:'Signups rose 30% the week a new landing page shipped. A holiday and a paid campaign fell in the same week. Leadership wants to roll the page out everywhere.',
+  con:'You cannot run a new experiment. Work with the data that exists.',
+  c:['A written statement of what the data can and cannot support','At least two alternative explanations tested against the data','A recommendation with its confidence stated plainly']},
+ {id:'p4',dim:'dat',also:'ai',d:2,h:6,t:'A fraud model that is 94% accurate and useless',
+  org:'Payments risk · contributed by a Vetta employer',
+  b:'A classifier reports 94% accuracy on a dataset where 6% of rows are fraud. The team wants to deploy on Monday.',
+  con:'Deployment decision must be defensible to a risk officer, not an engineer.',
+  c:['Per-class precision and recall, reported honestly','A threshold choice defended against a stated business cost','A one-page memo a non-technical risk officer can act on']},
+ {id:'p5',dim:'sys',also:'del',d:2,h:8,t:'Make an inherited repository survivable',
+  org:'Engineering platform · contributed by a Vetta employer',
+  b:'A working service with no tests, no container, and setup steps that live in one person\u2019s head. You have to change its pricing logic this week.',
+  con:'The pricing change ships this week regardless. No rewrite.',
+  c:['One failing test that reproduces the reported bug, then a fix','Clean-machine setup verified by someone who is not you','A short note on what you deliberately left untouched']},
+ {id:'p6',dim:'sys',also:'ai',d:3,h:9,t:'Find the real ceiling of a service, then raise it',
+  org:'Infrastructure · contributed by a Vetta employer',
+  b:'A service is stable at 100 requests a minute and fails at 400. CPU sits at 30%, memory is flat. More instances did not help.',
+  con:'Adding capacity is not an acceptable answer.',
+  c:['A load test that reproduces the failure reliably','The bottleneck identified with evidence, not a guess','Before and after numbers from the same test']},
+ {id:'p7',dim:'fra',also:'com',d:2,h:4,t:'Three problems hiding inside one vague brief',
+  org:'Product · contributed by a Vetta employer',
+  b:'"Our onboarding is broken, build a better wizard." You have the analytics and access to five customers.',
+  con:'You may not build anything. Framing only.',
+  c:['Three distinct problem statements with different owners and costs','Evidence from the analytics for at least two of them','An argued recommendation for which one to fund first']},
+ {id:'p8',dim:'fra',also:'dat',d:3,h:7,t:'Decide whether a model belongs in this process at all',
+  org:'Insurance claims · contributed by a Vetta employer',
+  b:'A six-day claims process. A stakeholder has asked you to "add AI." There is no labelled data and two weeks of runway.',
+  con:'"Build a model" and "do nothing" are both acceptable conclusions if defended.',
+  c:['The six days mapped, with the queue-holding step identified','A stated decision with the evidence behind it','What you would measure to know if the decision was wrong']},
+ {id:'p9',dim:'com',also:'fra',d:1,h:3,t:'Four minutes with a director who has not read your document',
+  org:'Internal approvals · contributed by a Vetta employer',
+  b:'You need approval for a two-month build. The director has four minutes and no context.',
+  con:'Recorded, four minutes hard stop, no slides.',
+  c:['A recording that opens with the decision, not the background','The cost and the consequence of delay both stated','A written reflection on what you cut and why']},
+ {id:'p10',dim:'com',also:'del',d:2,h:5,t:'Tell a client the pilot missed its target',
+  org:'Client delivery · contributed by a Vetta employer',
+  b:'A pilot reached 60% of the promised accuracy. You know why. The client has budget decisions due next week.',
+  con:'The message must land in writing before the meeting, not in it.',
+  c:['A written note leading with the shortfall and its cause','Two options with dates and what each costs','A stated recommendation, not a menu']},
+ {id:'p11',dim:'del',also:'sys',d:2,h:6,t:'Run six weeks on visible commitments',
+  org:'CELTM XWORKS · practice track',
+  b:'Pick a real project you own. Publish dates up front, post status weekly, and flag misses when you know about them rather than at the deadline.',
+  con:'Public log. Missed dates stay visible in the record.',
+  c:['Dates published before the work started','Six weekly status posts, including the bad weeks','A closing note on what the log changed about how you worked']},
+ {id:'p12',dim:'del',also:'com',d:1,h:4,t:'Close the loop on something you abandoned',
+  org:'CELTM XWORKS · practice track',
+  b:'Every profile has one conspicuous unfinished thing. Finish it, or retire it in public with a reason.',
+  con:'Silently deleting it does not count.',
+  c:['A shipped release, or a written retirement note','An honest account of why it stalled','Evidence it is now visibly resolved to a reader']}
+];
+
+const ROLES=[
+ {id:'r1',n:'AI Engineer, Platform',c:'Fintech · Bengaluru · ₹18–26L',need:{ai:74,sys:72,del:66}},
+ {id:'r2',n:'Applied Scientist I',c:'Health AI · Hyderabad · ₹22–30L',need:{dat:80,ai:72,fra:74}},
+ {id:'r3',n:'Product Analyst, Growth',c:'Consumer app · Remote India · ₹14–20L',need:{dat:76,com:74,fra:72}},
+ {id:'r4',n:'Solutions Architect, AI Practice',c:'IT services · Pune · ₹28–38L',need:{sys:80,fra:78,com:74}},
+ {id:'r5',n:'AI Capability Trainer',c:'CELTM XWORKS · Ahmedabad · ₹12–18L',need:{com:80,ai:66,fra:64}},
+ {id:'r6',n:'Founding Engineer',c:'Seed-stage · Ahmedabad · equity + ₹16L',need:{sys:82,del:82,ai:70}}
+];
+
+/* ===================== STATE ===================== */
+const S={
+  view:'intake',
+  library:SAMPLES.map(a=>({...a,user:false})),
+  added:new Set(),
+  target:null,
+  responses:{},            // question index -> chosen value
+  qIndex:0,
+  reviewJump:false,
+  quiz:[],
+  plan:null,               // {key, items:[]}
+  done:new Set(),          // completed milestone ids
+  saved:new Set(),         // saved role ids
+  oppFilter:'all',
+  read:new Set(),          // briefing items marked read
+  applied:new Set(),       // bar-shift items applied to the target plate
+  muted:new Set(),         // briefing items dismissed as not relevant
+  probFilter:'gaps',
+  solved:new Set(),        // problem statements submitted
+  plate:'both',
+  issued:null,             // {no, date}
+  horizon:0,               // months of look-ahead on the freshness view
+  age:{},                  // dim -> months since last verified
+  lift:{},                 // dim -> permanent points bought back by renewal
+  renews:0
+};
+const STEPS=[
+ {id:'intake',t:'Evidence intake',h:'Certificates, code, profiles, papers'},
+ {id:'fit',t:'Career fit',h:'What your evidence points at'},
+ {id:'assess',t:'Assessment',h:'Eight questions, chosen by gaps'},
+ {id:'reading',t:'Capability reading',h:'Strengths and gaps in registration'},
+ {id:'roadmap',t:'Roadmap',h:'The route into registration'},
+ {id:'passport',t:'Skills Passport',h:'Issued, traceable, shareable'},
+ {id:'opps',t:'Opportunities',h:'Roles reading your passport'},
+ {id:'decay',t:'Freshness',h:'What ages, and how fast',group:true},
+ {id:'briefing',t:'Weekly briefing',h:'What moved in your line of work',group:true},
+ {id:'practice',t:'Practice',h:'Problems aimed at your gaps'}
+];
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ===================== SCORING ===================== */
+function activeArtifacts(){ return S.library.filter(a=>S.added.has(a.id)); }
+function evidenceRaw(){
+  const raw={},src={};
+  DIMS.forEach(d=>{raw[d.id]=0;src[d.id]=[]});
+  activeArtifacts().forEach(a=>a.sig.forEach(([txt,dim,pts])=>{
+    raw[dim]+=pts; src[dim].push({txt,pts,from:a.t});
+  }));
+  return {raw,src};
+}
+function evidenceScore(){
+  const {raw}=evidenceRaw(), out={};
+  DIMS.forEach(d=>out[d.id]=Math.round(94*(1-Math.exp(-raw[d.id]/78))));
+  return out;
+}
+function assessScore(){
+  const per={}; DIMS.forEach(d=>per[d.id]=[]);
+  Object.keys(S.responses).forEach(k=>{
+    const q=S.quiz[+k]; if(q) per[q.d].push(S.responses[k]);
+  });
+  const out={};
+  DIMS.forEach(d=>out[d.id]= per[d.id].length? Math.round(per[d.id].reduce((a,b)=>a+b,0)/per[d.id].length):null);
+  return out;
+}
+function roadmapBoost(){
+  const b={}; DIMS.forEach(d=>b[d.id]=0);
+  if(S.plan) S.plan.items.forEach(it=>{ if(S.done.has(it.id)) b[it.dim]+=it.lift; });
+  return b;
+}
+function measured(){
+  const ev=evidenceScore(), as=assessScore(), bo=roadmapBoost(), out={};
+  DIMS.forEach(d=>{
+    const base = as[d.id]==null ? ev[d.id]*0.9 : ev[d.id]*0.55 + as[d.id]*0.45;
+    out[d.id]=clamp(Math.round(base+bo[d.id]+(S.lift[d.id]||0)),0,99);
+  });
+  return out;
+}
+/* ----- capability decay -----
+   Capability fades toward a floor rather than to zero, at a rate set by each
+   dimension's half-life. The market's required level drifts upward independently.
+   At horizon 0 the multiplier is exactly 1, so today's reading is untouched. */
+const DECAY_FLOOR=0.44;
+function dimAge(dim){ return S.age[dim]!=null ? S.age[dim] : DN(dim).age0; }
+function decayCurve(d,months){ return DECAY_FLOOR + (1-DECAY_FLOOR)*Math.pow(0.5, Math.max(0,months)/d.hl); }
+function decayMul(dimId,t){
+  const d=DN(dimId);
+  return decayCurve(d,dimAge(dimId)+t)/decayCurve(d,d.age0);
+}
+function measuredAt(t){
+  const m=measured(), out={};
+  DIMS.forEach(d=>out[d.id]=clamp(Math.round(m[d.id]*decayMul(d.id,t)),0,99));
+  return out;
+}
+function requiredAt(t){
+  const base=S.target?S.target.t:{}, out={};
+  DIMS.forEach(d=>out[d.id]=(base[d.id]||0)?clamp(Math.round((base[d.id])+d.drift*t),0,96):0);
+  return out;
+}
+function fitAt(t){
+  const m=measuredAt(t), need=requiredAt(t); let short=0,weight=0;
+  DIMS.forEach(d=>{const n=need[d.id]||0; weight+=n; short+=Math.max(0,n-m[d.id])*(n/100);});
+  return weight? clamp(Math.round(100-(short/weight)*115),15,99):0;
+}
+function shortToday(dimId){
+  const need=S.target?(S.target.t[dimId]||0):0;
+  return need? measured()[dimId] < need : false;
+}
+function staleIn(dimId){
+  const need=S.target?(S.target.t[dimId]||0):0;
+  if(!need || shortToday(dimId)) return null;      // already short — that's the roadmap's job
+  for(let t=1;t<=60;t++){ if(measuredAt(t)[dimId] < requiredAt(t)[dimId]) return t; }
+  return null;
+}
+
+function tierOf(dim){
+  const {src}=evidenceRaw();
+  const sources=new Set(src[dim].map(s=>s.from)).size;
+  const tested=Object.keys(S.responses).some(k=>S.quiz[+k]&&S.quiz[+k].d===dim);
+  if(tested&&sources>=2) return {c:'t2',l:'Simulation verified'};
+  if(sources>=2) return {c:'t1',l:'Evidence verified'};
+  if(tested||sources===1) return {c:'t1',l:sources?'Single source':'Assessment only'};
+  return {c:'t0',l:'Not evidenced'};
+}
+function fitPct(t){
+  const m=measured(); let short=0,weight=0;
+  DIMS.forEach(d=>{const need=t[d.id]||0; weight+=need; short+=Math.max(0,need-m[d.id])*(need/100);});
+  return weight? clamp(Math.round(100-(short/weight)*115),15,99):0;
+}
+function gaps(){
+  if(!S.target) return [];
+  const m=measured(),t=S.target.t;
+  return DIMS.map(d=>({dim:d,gap:Math.max(0,(t[d.id]||0)-m[d.id]),need:t[d.id]||0,have:m[d.id]}))
+    .filter(g=>g.gap>0).sort((a,b)=>(b.gap*b.need)-(a.gap*a.need));
+}
+function quizComplete(){ return S.quiz.length>0 && Object.keys(S.responses).length>=S.quiz.length; }
+
+/* ===================== NAV ===================== */
+function unlocked(id){
+  switch(id){
+    case 'intake': return true;
+    case 'fit': return S.added.size>=3;
+    case 'assess': return S.added.size>=3 && !!S.target;
+    case 'reading': case 'roadmap': case 'passport': case 'opps': return quizComplete();
+    case 'decay': return quizComplete();
+    case 'briefing': case 'practice': return S.added.size>=3 && !!S.target;
+  }
+  return false;
+}
+function gateMsg(id){
+  if(id==='fit') return 'Add at least three evidence sources first';
+  if(id==='assess') return 'Choose a career or set a goal first';
+  if(id==='briefing'||id==='practice') return 'Set a target first — the feed is filtered by it';
+  return 'Finish the assessment first';
+}
+function renderSteps(){
+  $('#steps').innerHTML=STEPS.map((s,i)=>{
+    const open=unlocked(s.id), done=open&&S.view!==s.id&&stepDone(s.id);
+    return `<li class="step" data-active="${S.view===s.id?1:0}" data-open="${open?1:0}" data-group="${s.group?1:0}">
+      <button data-go="${s.id}">
+        <span class="n" data-done="${done?1:0}">${done?'●':String(i+1).padStart(2,'0')}</span>
+        <span><span class="t">${s.t}</span><span class="h">${s.h}</span></span>
+      </button></li>`;
+  }).join('');
+  $$('#steps button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+}
+function stepDone(id){
+  if(id==='intake') return S.added.size>=3;
+  if(id==='fit') return !!S.target;
+  if(id==='assess') return quizComplete();
+  if(id==='roadmap') return S.plan && S.done.size>0;
+  if(id==='passport') return !!S.issued;
+  if(id==='decay') return S.renews>0;
+  if(id==='briefing') return S.read.size>0;
+  if(id==='practice') return S.solved.size>0;
+  return false;
+}
+function go(id){
+  if(!unlocked(id)){ toast(gateMsg(id)); return; }
+  S.view=id;
+  $$('.view').forEach(v=>v.dataset.on = v.dataset.view===id?'1':'0');
+  renderSteps(); renderReadiness();
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id==='fit') renderFit();
+  if(id==='assess'){ if(!S.quiz.length) startQuiz(); else renderQ(); }
+  if(id==='reading') renderReading();
+  if(id==='roadmap') renderRoadmap();
+  if(id==='passport'){ if(!S.issued) issuePassport(); renderPassport(); }
+  if(id==='opps') renderOpps();
+  if(id==='decay') renderDecay();
+  if(id==='briefing') renderBriefing();
+  if(id==='practice') renderPractice();
+}
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.dataset.on='1';
+  clearTimeout(t._x); t._x=setTimeout(()=>t.dataset.on='0',2400);
+}
+function renderReadiness(){
+  if(!S.target){ $('#rPct').textContent='—'; $('#rTarget').textContent='No target set yet.'; $('#rBar').style.width='0%'; return; }
+  const p=fitPct(S.target.t);
+  $('#rPct').textContent=p+'%';
+  $('#rTarget').textContent='Against '+S.target.n;
+  $('#rBar').style.width=p+'%';
+}
+function refreshAll(){
+  renderSteps(); renderReadiness();
+  if(S.view==='fit') renderFit();
+  if(S.view==='reading') renderReading();
+  if(S.view==='roadmap') renderRoadmap();
+  if(S.view==='passport') renderPassport();
+  if(S.view==='opps') renderOpps();
+  if(S.view==='decay') renderDecay();
+  if(S.view==='briefing') renderBriefing();
+  if(S.view==='practice') renderPractice();
+}
+
+/* ===================== DRAWER ===================== */
+let lastFocus=null;
+function openDrawer(html){
+  lastFocus=document.activeElement;
+  $('#drawerBody').innerHTML='<button class="close" id="drawerClose" aria-label="Close">✕</button>'+html;
+  $('#drawer').dataset.on='1'; $('#scrim').dataset.on='1';
+  $('#drawerClose').addEventListener('click',closeDrawer);
+  $('#drawerClose').focus();
+}
+function closeDrawer(){
+  $('#drawer').dataset.on='0'; $('#scrim').dataset.on='0';
+  if(lastFocus&&lastFocus.focus) lastFocus.focus();
+}
+$('#scrim').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
+
+function traceDim(dimId){
+  const d=DN(dimId), {src}=evidenceRaw(), ev=evidenceScore(), as=assessScore(), bo=roadmapBoost(), m=measured();
+  const answered=Object.keys(S.responses).filter(k=>S.quiz[+k]&&S.quiz[+k].d===dimId)
+    .map(k=>({q:S.quiz[+k],v:S.responses[k]}));
+  const need=S.target?(S.target.t[dimId]||0):null;
+  const t=tierOf(dimId);
+  openDrawer(`
+    <span class="lbl">Evidence trace</span>
+    <h3 style="margin-top:6px">${d.n}</h3>
+    <div class="mono" style="margin-top:8px;color:var(--blue)">${m[dimId]} measured${need!==null?` · ${need} required · ${Math.max(0,need-m[dimId])} short`:''}</div>
+    <div class="mono" style="margin-top:4px;color:var(--mute)">Verification — ${t.l}</div>
+
+    <div class="trace">
+      <div class="trace-sec">
+        <span class="lbl">From your evidence (${src[dimId].length} signals)</span>
+        ${src[dimId].length? src[dimId].map(s=>`<div class="trace-item">${s.txt}<span>${s.from}</span><b>+${s.pts} raw</b></div>`).join('')
+          :'<div class="trace-item" style="border-left-color:var(--mute)">Nothing you uploaded speaks to this dimension.<span>Add a source that does, and this score moves.</span></div>'}
+      </div>
+      <div class="trace-sec">
+        <span class="lbl">From the assessment</span>
+        ${answered.length? answered.map(a=>`<div class="trace-item or">${a.q.stem}<span>${a.q.layer}</span><b>scored ${a.v}/100</b></div>`).join('')
+          :'<div class="trace-item" style="border-left-color:var(--mute)">Not tested on this paper.<span>Untested dimensions are discounted 10%, not assumed.</span></div>'}
+      </div>
+      ${bo[dimId]?`<div class="trace-sec"><span class="lbl">From completed roadmap milestones</span>
+        <div class="trace-item">Verified proof artifacts accepted<b>+${bo[dimId]} applied</b></div></div>`:''}
+      <div class="trace-sec">
+        <span class="lbl">How the number was reached</span>
+        <div class="calc">
+          evidence curve <u>→</u> ${ev[dimId]}<br>
+          assessment mean <u>→</u> ${as[dimId]==null?'not tested':as[dimId]}<br>
+          blend <u>→</u> ${as[dimId]==null?'evidence × 0.90':'evidence × 0.55 + assessment × 0.45'}<br>
+          roadmap credit <u>→</u> +${bo[dimId]}<br>
+          <span style="color:var(--blue)">measured <u>→</u> ${m[dimId]}</span>
+        </div>
+      </div>
+    </div>`);
+}
+
+/* ===================== 1 · INTAKE ===================== */
+const LINK_RULES=[
+ {m:/github|gitlab/i,ico:'LINK · REPOSITORY',lbl:'Code repository',sig:[['Ships working software without supervision','sys',40],['Builds with models and tooling hands-on','ai',24],['Sustained contribution history','del',22]]},
+ {m:/linkedin/i,ico:'LINK · PROFILE',lbl:'Professional profile',sig:[['Explains work to a professional audience','com',30],['Delivered inside a real team','del',20]]},
+ {m:/scholar\.google|arxiv|researchgate|doi\./i,ico:'LINK · PUBLICATION',lbl:'Published research',sig:[['Frames an open problem and defends a method','fra',38],['Designs and reads an evaluation properly','dat',32],['Writes for a technical audience','com',24]]},
+ {m:/kaggle/i,ico:'LINK · COMPETITION',lbl:'Data competition',sig:[['Works a dataset to a measured result','dat',36],['Applies models under a leaderboard constraint','ai',26]]},
+ {m:/behance|dribbble|figma/i,ico:'LINK · PORTFOLIO',lbl:'Design portfolio',sig:[['Communicates through artefacts, not slides','com',30],['Frames a user problem before solving it','fra',24]]},
+ {m:/medium|substack|dev\.to|hashnode|youtube/i,ico:'LINK · PUBLISHING',lbl:'Public writing or talks',sig:[['Explains technical work to non-technical readers','com',34],['Sustains an output habit in public','del',18]]}
+];
+const FILE_RULES=[
+ {m:/cert|nptel|coursera|udemy|badge|credential/i,ico:'FILE · CERTIFICATE',sig:[['Completed structured training in the subject','ai',28],['Assessed knowledge under exam conditions','dat',18]]},
+ {m:/transcript|marksheet|degree|diploma|semester/i,ico:'FILE · TRANSCRIPT',sig:[['Formal grounding in the discipline','sys',30],['Coursework in quantitative methods','dat',22],['Structured problem decomposition','fra',14]]},
+ {m:/paper|thesis|dissertation|journal|whitepaper|research/i,ico:'FILE · PAPER',sig:[['Frames an open problem and defends a method','fra',38],['Designs and reads an evaluation properly','dat',30],['Writes for a technical audience','com',24]]},
+ {m:/resume|cv|profile/i,ico:'FILE · RESUME',sig:[['Track record of delivery in real settings','del',26],['Presents own work coherently','com',20]]},
+ {m:/award|winner|finalist|hackathon|trophy|prize/i,ico:'FILE · AWARD',sig:[['Delivers under a hard deadline','del',34],['Scopes a problem down to something shippable','fra',22]]},
+ {m:/report|case|study|analysis|deck|presentation/i,ico:'FILE · REPORT',sig:[['Turns findings into a written argument','com',28],['Reads data to a conclusion','dat',24]]},
+ {m:/\.(zip|py|ipynb|js|ts|java|cpp|go|rs)$/i,ico:'FILE · CODE',sig:[['Ships working software','sys',34],['Builds with models and tooling hands-on','ai',20]]}
+];
+function inferFile(name){
+  const r=FILE_RULES.find(r=>r.m.test(name));
+  return r? {ico:r.ico,sig:r.sig.map(s=>[...s])}
+          : {ico:'FILE · DOCUMENT',sig:[['General evidence of completed work','del',20],['Presents own work coherently','com',16]]};
+}
+function inferLink(url){
+  const r=LINK_RULES.find(r=>r.m.test(url));
+  return r? {ico:r.ico,lbl:r.lbl,sig:r.sig.map(s=>[...s])}
+          : {ico:'LINK · WEB',lbl:'Web source',sig:[['Public evidence of work done','del',20],['Presents own work in public','com',18]]};
+}
+let uid=0;
+function addArtifact(obj){
+  const a={id:'u'+(++uid),user:true,...obj};
+  S.library.push(a); S.added.add(a.id);
+  renderArtifacts(); renderLedger(); renderSteps();
+  toast('Read · '+a.sig.length+' signals extracted');
+}
+function handleFiles(files){
+  Array.from(files).slice(0,8).forEach(f=>{
+    const inf=inferFile(f.name);
+    addArtifact({ico:inf.ico,t:f.name,m:`${(f.size/1024).toFixed(0)} KB · ${f.type||'unknown type'} · read on upload`,sig:inf.sig});
+  });
+}
+function renderArtifacts(){
+  $('#artifacts').innerHTML=S.library.map(a=>{
+    const on=S.added.has(a.id);
+    return `<div class="art" data-art="${a.id}" data-added="${on?1:0}" data-edit="0">
+      <span class="scan"></span>
+      <div class="kind"><span class="ico">${a.ico}</span><span class="mono" style="font-size:9px;color:${on?'var(--orange)':'var(--mute)'}">${on?'READ':'NOT ADDED'}</span></div>
+      <div class="ttl">${a.t}</div>
+      <div class="meta">${a.m}</div>
+      <div class="ctl">
+        <button data-act="toggle">${on?'Remove':'Add'}</button>
+        <button data-act="edit">Signals (${a.sig.length})</button>
+        ${a.user?'<button data-act="delete">Delete</button>':''}
+      </div>
+      <div class="sigedit">
+        <span class="lbl">Which dimensions this credits</span>
+        <div class="hintrow" style="margin-top:7px">
+          ${DIMS.map(d=>{
+            const has=a.sig.some(s=>s[1]===d.id);
+            return `<button class="chip" data-act="dim" data-dim="${d.id}" aria-pressed="${has}">${d.s}</button>`;
+          }).join('')}
+        </div>
+        <span class="lbl" style="display:block;margin-top:10px">Strength of this source</span>
+        <div class="hintrow" style="margin-top:6px">
+          ${[['Low',16],['Medium',30],['High',44]].map(([l,v])=>`<button class="chip" data-act="str" data-val="${v}">${l}</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  $$('.art').forEach(card=>{
+    const id=card.dataset.art, a=S.library.find(x=>x.id===id);
+    card.querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();
+      const act=b.dataset.act;
+      if(act==='toggle'){
+        if(S.added.has(id)){ S.added.delete(id); renderArtifacts(); renderLedger(); renderSteps(); }
+        else{
+          card.dataset.scanning='1';
+          setTimeout(()=>{ S.added.add(id); renderArtifacts(); renderLedger(); renderSteps();
+            toast('Read · '+a.sig.length+' signals extracted'); },700);
+        }
+      }
+      if(act==='edit'){ card.dataset.edit = card.dataset.edit==='1'?'0':'1'; }
+      if(act==='delete'){ S.added.delete(id); S.library=S.library.filter(x=>x.id!==id); renderArtifacts(); renderLedger(); renderSteps(); toast('Source deleted'); }
+      if(act==='dim'){
+        const dim=b.dataset.dim, has=a.sig.some(s=>s[1]===dim);
+        if(has) a.sig=a.sig.filter(s=>s[1]!==dim);
+        else a.sig.push(['Credited to '+DN(dim).n+' by you',dim,26]);
+        if(!a.sig.length){ a.sig.push(['General evidence of completed work','del',18]); }
+        renderArtifacts(); renderLedger();
+        const nc=$(`.art[data-art="${id}"]`); if(nc) nc.dataset.edit='1';
+      }
+      if(act==='str'){
+        const v=+b.dataset.val;
+        a.sig=a.sig.map(s=>[s[0],s[1],v]);
+        renderArtifacts(); renderLedger();
+        const nc=$(`.art[data-art="${id}"]`); if(nc) nc.dataset.edit='1';
+        toast('Source strength set');
+      }
+    }));
+  });
+}
+function renderLedger(){
+  const rows=[];
+  activeArtifacts().forEach(a=>a.sig.forEach(([txt,dim,pts])=>{
+    rows.push(`<div class="sig"><span>${txt}<span class="from">from — ${a.t}</span></span><span class="dims">${DN(dim).s} +${pts}</span></div>`);
+  }));
+  $('#ledgerBody').innerHTML=rows.length?rows.join('')
+    :'<div class="empty">No evidence read yet. Add a source above and the signals it contains will appear here.</div>';
+  $('#ledgerCount').textContent=`${rows.length} signals · ${S.added.size} sources`;
+  const ok=S.added.size>=3;
+  $('#toFit').disabled=!ok;
+  $('#intakeNote').textContent= ok
+    ? `${S.added.size} sources read. More independent sources raise your verification tier, not just your score.`
+    : `Add ${3-S.added.size} more source${3-S.added.size>1?'s':''}.`;
+  renderReadiness();
+}
+
+/* ===================== PLATES ===================== */
+function plateRows(hostId,target){
+  const m=measured();
+  $(hostId).innerHTML=DIMS.map(d=>{
+    const have=m[d.id], need=target?(target[d.id]||0):0, gap=Math.max(0,need-have);
+    return `<button class="row" data-dim="${d.id}" aria-label="Evidence behind ${d.n}">
+      <span class="name">${d.n}<em>${d.s}</em></span>
+      <span class="track">
+        <i class="bar tgt" style="width:0%" data-w="${need}"></i>
+        <i class="bar msr" style="width:0%" data-w="${have}"></i>
+        <i class="tick" style="left:25%"></i><i class="tick" style="left:50%"></i><i class="tick" style="left:75%"></i>
+      </span>
+      <span class="num">${have}${gap?`<s>−${gap}</s>`:(need?'<u>clear</u>':'')}</span>
+    </button>`;
+  }).join('');
+  $$(hostId+' button.row').forEach(b=>b.addEventListener('click',()=>traceDim(b.dataset.dim)));
+  requestAnimationFrame(()=>{
+    $$(hostId+' .bar').forEach((b,i)=>setTimeout(()=>{b.style.width=b.dataset.w+'%';},i*30));
+  });
+}
+
+/* ===================== FRESHNESS ===================== */
+const FREE_RENEWS=2;
+function renderDecay(){
+  const t=S.horizon, m0=measured(), mT=measuredAt(t), nT=requiredAt(t);
+  const fitNow=fitAt(0), fitThen=fitAt(t);
+
+  $('#decayIntro').textContent = S.target
+    ? 'Your reading was taken against '+S.target.n+'. Skills have a half-life and the bar for that role keeps moving. This is what the gap looks like if nothing is renewed.'
+    : 'Set a target and this page will show how your reading ages against it.';
+  $('#hzLabel').textContent = t===0?'Today':(t===1?'In 1 month':'In '+t+' months');
+  $('#hzPlateName').textContent = (S.target?S.target.n:'—')+' · '+(t?('+'+t+' months'):'today');
+  $('#hzFit').textContent = fitThen+'% coverage';
+
+  const below=DIMS.filter(d=>mT[d.id] < (nT[d.id]||0)).length;
+  const widest=DIMS.map(d=>({n:d.s,g:(nT[d.id]||0)-mT[d.id]})).sort((a,b)=>b.g-a.g)[0];
+  const fastest=DIMS.slice().sort((a,b)=>(m0[a.id]*(1-decayMul(a.id,12)))-(m0[b.id]*(1-decayMul(b.id,12)))).pop();
+  $('#dStats').innerHTML=
+    stat(fitThen+'%','Coverage at horizon',fitThen<fitNow)+
+    stat((fitThen-fitNow>=0?'+':'')+(fitThen-fitNow),'Change from today',fitThen<fitNow)+
+    stat(below+'/'+DIMS.length,'Dimensions below the bar',below>0)+
+    stat((widest.g>0?'+':'')+widest.g+' '+widest.n,'Widest exposure',widest.g>0);
+
+  $('#decayRows').innerHTML=DIMS.map(d=>{
+    const now=m0[d.id], then=mT[d.id], need=nT[d.id]||0, delta=then-now;
+    const when=staleIn(d.id);
+    return `<div class="decayrow">
+      <div><span class="nm">${d.n}<em>${d.s}</em></span>
+        <span class="hl">Half-life ${d.hl} mo · bar rises ${d.drift.toFixed(2)}/mo · ${
+          shortToday(d.id)?'below the bar today':(when===null?'holds at this target':'goes stale in '+when+' mo')}</span></div>
+      <div><div class="trk">
+          <i class="was" style="width:${now}%"></i><i class="now" style="width:${then}%"></i>
+          ${need?`<u style="left:${need}%"></u>`:''}</div>
+        <div class="nums"><span>was ${now}</span><span>now ${then}</span>${need?`<span>bar ${need}</span>`:''}</div></div>
+      <div><div class="delta" data-neg="${delta<0?1:0}">${delta>0?'+':''}${delta}</div>
+        <button class="rw" data-rn="${d.id}">Renew</button></div>
+    </div>`;
+  }).join('');
+  $$('#decayRows .rw').forEach(b=>b.addEventListener('click',()=>renewDim(b.dataset.rn)));
+
+  const rank=DIMS.map(d=>({d,buy:Math.round(m0[d.id]*(1/decayMul(d.id,0)-decayMul(d.id,12))*0.6)}))
+                 .sort((a,b)=>b.buy-a.buy);
+  $('#leverageNote').textContent =
+    'A renewal buys back most in '+rank[0].d.n+' (half-life '+rank[0].d.hl+' months) and least in '+
+    rank[rank.length-1].d.n+' (half-life '+rank[rank.length-1].d.hl+' months). '+
+    'A large gap in a slow-fading dimension is worth less of your weekend than a small gap in '+fastest.n+
+    ', which is the one the market is also re-pricing fastest.';
+
+  drawDecayChart();
+}
+function stat(v,l,neg){ return `<div class="dstat"><div class="v" data-neg="${neg?1:0}">${v}</div><span class="lbl">${l}</span></div>`; }
+
+function renewDim(dimId){
+  if(S.renews>=FREE_RENEWS){
+    openDrawer(`<span class="lbl">Passport Pro</span>
+      <h3 style="margin-top:6px">Two renewals a year are free</h3>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px">
+      You have used both. Unlimited re-verification, a live requirement feed for your target role, and
+      alerts when any dimension is projected to fall below the bar are part of Passport Pro.</p>
+      <div class="calc" style="margin-top:12px"><span style="color:var(--blue)">₹499</span> <u>per quarter</u> · cancel anytime</div>`);
+    return;
+  }
+  const d=DN(dimId);
+  S.age[dimId]=0;
+  S.lift[dimId]=(S.lift[dimId]||0)+3;
+  S.renews++;
+  toast(d.n+' re-verified. '+(FREE_RENEWS-S.renews)+' free renewal'+(FREE_RENEWS-S.renews===1?'':'s')+' left this year.');
+  refreshAll();
+}
+
+function drawDecayChart(){
+  const W=660,H=212,PL=34,PR=12,PT=14,PB=26;
+  const x=t=>PL+(t/36)*(W-PL-PR), y=v=>H-PB-((v-20)/80)*(H-PT-PB);
+  let you='',need='',grid='';
+  for(let t=0;t<=36;t++){
+    const mT=measuredAt(t), nT=requiredAt(t);
+    const mv=Math.round(DIMS.reduce((a,d)=>a+mT[d.id],0)/DIMS.length);
+    const req=DIMS.filter(d=>nT[d.id]);
+    const nv=req.length?Math.round(req.reduce((a,d)=>a+nT[d.id],0)/req.length):0;
+    you+=(t?'L':'M')+x(t).toFixed(1)+' '+y(mv).toFixed(1)+' ';
+    if(nv) need+=(t?'L':'M')+x(t).toFixed(1)+' '+y(nv).toFixed(1)+' ';
+  }
+  [40,60,80,100].forEach(v=>{
+    grid+='<line x1="'+PL+'" y1="'+y(v)+'" x2="'+(W-PR)+'" y2="'+y(v)+'" stroke="rgba(20,22,26,.16)" stroke-width="1"/>'+
+          '<text x="'+(PL-7)+'" y="'+(y(v)+3.5)+'" text-anchor="end" font-family="DM Mono, monospace" font-size="9" fill="#84867F">'+v+'</text>';
+  });
+  [0,12,24,36].forEach(t=>{
+    grid+='<text x="'+x(t)+'" y="'+(H-8)+'" text-anchor="middle" font-family="DM Mono, monospace" font-size="9" fill="#84867F">'+(t?t+'M':'NOW')+'</text>';
+  });
+  document.getElementById('dChart').innerHTML = grid+
+    (need?'<path d="'+need+'" fill="none" stroke="#FF5A26" stroke-width="2.2"/>':'')+
+    '<path d="'+you+'" fill="none" stroke="#1B34B8" stroke-width="2.2"/>'+
+    '<line x1="'+x(S.horizon)+'" y1="'+PT+'" x2="'+x(S.horizon)+'" y2="'+(H-PB)+'" stroke="#14161A" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>';
+}
+
+/* ===================== 2 · FIT ===================== */
+function renderFit(){
+  const m=measured();
+  const list=CAREERS.map(c=>({...c,pct:fitPct(c.t)})).sort((a,b)=>b.pct-a.pct);
+  $('#fitList').innerHTML=list.map((c,i)=>`
+    <button class="fitrow" data-career="${c.id}" data-sel="${S.target&&S.target.id===c.id?1:0}">
+      <span class="rk">${String(i+1).padStart(2,'0')}</span>
+      <span><span class="cn">${c.n}</span><span class="cw">${c.w}</span></span>
+      <span class="spark">${DIMS.map(d=>{
+        const h=m[d.id],nd=c.t[d.id]||0,gp=Math.max(0,nd-h);
+        return `<div style="height:${(h*0.32).toFixed(1)}px"><i style="height:${(gp*0.32).toFixed(1)}px"></i></div>`;}).join('')}</span>
+      <span class="fitpct">${c.pct}<sub>%</sub></span>
+    </button>`).join('');
+  $$('.fitrow').forEach(b=>b.addEventListener('click',()=>{
+    const c=CAREERS.find(x=>x.id===b.dataset.career);
+    setTarget({id:c.id,n:c.n,t:c.t,custom:false});
+  }));
+  $('#goalChips').innerHTML=GOAL_PRESETS.map((g,i)=>`<button class="chip" data-goal="${i}">${g.k}</button>`).join('');
+  $$('#goalChips .chip').forEach(b=>b.addEventListener('click',()=>{ $('#goalInput').value=GOAL_PRESETS[+b.dataset.goal].k; setGoal(); }));
+  paintFitTarget();
+}
+function paintFitTarget(){
+  plateRows('#platesFitRows', S.target?S.target.t:null);
+  $('#fitTargetName').textContent=S.target
+    ? `Target plate — ${S.target.n}${S.target.custom?' (from your goal)':''} · ${fitPct(S.target.t)}% covered`
+    : 'Select a career to overlay its plate';
+  $('#toAssess').disabled=!S.target;
+  const g=gaps();
+  $('#fitNote').textContent=S.target
+    ? (g.length? `The paper will weight toward ${g.slice(0,2).map(x=>x.dim.n).join(' and ')}.`
+               : 'No gaps against this target — the paper will confirm depth instead.')
+    : 'Pick a career or set a goal first.';
+  $$('.fitrow').forEach(b=>b.dataset.sel=(S.target&&S.target.id===b.dataset.career)?'1':'0');
+  renderReadiness();
+}
+function setTarget(t){
+  if(S.target && S.target.n===t.n){ paintFitTarget(); renderSteps(); return; }
+  S.target={...t,t:{...t.t}};
+  S.quiz=[]; S.responses={}; S.qIndex=0; S.plan=null; S.done.clear(); S.issued=null;
+  S.read.clear(); S.applied.clear();
+  paintFitTarget(); renderSteps();
+  toast('Target plate applied — '+t.n);
+}
+function setGoal(){
+  const v=$('#goalInput').value.trim();
+  if(!v){ toast('Describe the role you want'); $('#goalInput').focus(); return; }
+  const hit=GOAL_PRESETS.find(g=>g.k.toLowerCase()===v.toLowerCase());
+  let t,n;
+  if(hit){ t={...hit.t}; n=hit.n; }
+  else{
+    const L=v.toLowerCase(); t={ai:60,sys:56,dat:56,fra:64,com:62,del:64};
+    const bump=(keys,dim,x)=>{ if(keys.some(k=>L.includes(k))) t[dim]=Math.min(94,t[dim]+x); };
+    bump(['lead','head','manage','director','founder','chief','cxo'],'com',20);
+    bump(['lead','head','manage','director','founder','chief','cxo'],'del',18);
+    bump(['lead','head','manage','director','founder'],'fra',12);
+    bump(['research','phd','scientist','paper','science'],'dat',22);
+    bump(['research','phd','scientist','paper','science'],'fra',16);
+    bump(['engineer','build','developer','architect','platform','backend','infra'],'sys',22);
+    bump(['engineer','build','developer','architect','platform'],'ai',10);
+    bump(['teach','train','faculty','educat','coach','professor'],'com',24);
+    bump(['teach','train','faculty','educat','coach'],'fra',10);
+    bump(['ai','llm','model',' ml','genai'],'ai',18);
+    bump(['data','analyt','metric','bi '],'dat',20);
+    bump(['product','customer','user','ux'],'fra',16);
+    bump(['product','customer','user'],'com',12);
+    bump(['consult','client','stakeholder','sales'],'com',16);
+    n = v.length>46 ? v.slice(0,46)+'…' : v.charAt(0).toUpperCase()+v.slice(1);
+  }
+  setTarget({id:'custom-'+n,n,t,custom:true});
+}
+
+/* ===================== 3 · ASSESSMENT ===================== */
+function buildQuiz(){
+  const g=gaps();
+  const order=[...g.map(x=>x.dim.id),...DIMS.map(d=>d.id).filter(id=>!g.some(x=>x.dim.id===id))];
+  const picked=[],used=new Set();
+  for(let pass=0;pass<3&&picked.length<8;pass++){
+    for(const dim of order){
+      if(picked.length>=8) break;
+      const q=QUESTIONS.find(q=>q.d===dim&&!used.has(q.stem));
+      if(q){ used.add(q.stem); picked.push(q); }
+    }
+  }
+  return picked.slice(0,8);
+}
+function startQuiz(){
+  S.quiz=buildQuiz(); S.qIndex=0; S.responses={};
+  const g=gaps();
+  $('#qTarget').textContent='Assessing against — '+S.target.n;
+  $('#assessIntro').textContent=`Evidence tells us what you've done; the paper tells us what you can do now. Because you're aiming at ${S.target.n}, questions are drawn toward ${g.length?g.slice(0,2).map(x=>x.dim.n).join(' and '):'your broadest dimensions'}. Change the goal and this paper changes with it.`;
+  renderQ();
+}
+function renderQ(){
+  if(S.qIndex>=S.quiz.length){ finishQuiz(); return; }
+  const q=S.quiz[S.qIndex], chosen=S.responses[S.qIndex];
+  $('#qCounter').textContent=`Question ${S.qIndex+1} of ${S.quiz.length}`;
+  $('#qProgress').style.width=(Object.keys(S.responses).length/S.quiz.length*100)+'%';
+  $('#qHolder').innerHTML=`<div class="q">
+    <span class="layer">${q.layer} · ${DN(q.d).n}</span>
+    <div class="stem">${q.stem}</div>
+    <div class="ctx">${q.ctx}</div>
+    <div class="opts">${q.o.map((o,i)=>`<button class="opt" data-v="${o[1]}" data-chosen="${chosen===o[1]?1:0}">
+      <span class="k">${'ABC'[i]}</span><span>${o[0]}</span></button>`).join('')}</div>
+    <div class="qnav">
+      <button class="btn ghost sm" data-nav="back" ${S.qIndex===0?'disabled':''}>← Previous</button>
+      <button class="btn ghost sm" data-nav="next" ${chosen===undefined?'disabled':''}>${S.qIndex===S.quiz.length-1?'Finish':'Next →'}</button>
+      <button class="btn ghost sm" data-nav="restart">Restart paper</button>
+      <span class="lbl">${Object.keys(S.responses).length} of ${S.quiz.length} answered</span>
+    </div>
+  </div>`;
+  $$('#qHolder .opt').forEach(b=>b.addEventListener('click',()=>{
+    S.responses[S.qIndex]=+b.dataset.v;
+    if(S.reviewJump){ S.reviewJump=false; S.qIndex=S.quiz.length; }
+    else S.qIndex++;
+    renderQ(); renderReadout(); renderSteps(); renderReadiness();
+  }));
+  $$('#qHolder [data-nav]').forEach(b=>b.addEventListener('click',()=>{
+    const n=b.dataset.nav;
+    if(n==='back'&&S.qIndex>0) S.qIndex--;
+    if(n==='next') S.qIndex++;
+    if(n==='restart'){ S.responses={}; S.qIndex=0; toast('Paper restarted'); }
+    renderQ(); renderReadout();
+  }));
+  renderReadout();
+}
+function renderReadout(){
+  const as=assessScore(), done=DIMS.filter(d=>as[d.id]!=null);
+  $('#qReadout').innerHTML= done.length
+    ? done.map(d=>`<div>${d.s} <b>${as[d.id]}</b></div>`).join('')+'<div>Live reading updates as you answer</div>'
+    : '<div>Live reading appears as you answer</div>';
+}
+function finishQuiz(){
+  $('#qProgress').style.width='100%';
+  const as=assessScore();
+  $('#qHolder').innerHTML=`<div class="q">
+    <div class="stem" style="font-size:26px">Paper complete.</div>
+    <p class="ctx">Your reading now combines what your evidence proves with what the paper showed. Dimensions you weren't tested on are discounted, not assumed. Change any answer below and everything downstream recalculates.</p>
+    <div class="review">${S.quiz.map((q,i)=>{
+      const v=S.responses[i];
+      return `<div class="rev"><span>${q.stem}<span class="lbl" style="display:block;margin-top:2px">${DN(q.d).s} · ${q.layer.split(' · ')[0]}</span></span>
+        <span class="rs" style="color:${v>=85?'var(--blue)':v>=50?'var(--ink)':'var(--orange)'}">${v==null?'—':v}</span>
+        <button data-edit="${i}">Change</button></div>`;}).join('')}</div>
+    <div class="qnav">
+      <button class="btn" data-nav2="reading">See my reading <span class="arw">→</span></button>
+      <button class="btn ghost sm" data-nav2="restart">Retake the whole paper</button>
+    </div>
+  </div>`;
+  $$('#qHolder [data-edit]').forEach(b=>b.addEventListener('click',()=>{ S.reviewJump=true; S.qIndex=+b.dataset.edit; renderQ(); }));
+  $$('#qHolder [data-nav2]').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.nav2==='reading') go('reading');
+    else { S.responses={}; S.qIndex=0; renderQ(); toast('Paper restarted'); }
+  }));
+  renderReadout(); renderSteps(); renderReadiness();
+}
+
+/* ===================== 4 · READING ===================== */
+const GAP_NARRATIVE={
+ ai:'Your evidence shows you can build with models; what is missing is proof you can evaluate and control them.',
+ sys:'You ship, but nothing yet shows the work survives another engineer, another load, or another year.',
+ dat:'Reading a result correctly — imbalance, confounds, holdouts — is what separates this level from the one below.',
+ fra:'The role is paid to choose the problem, not only to solve the given one.',
+ com:'The work exists; the case for the work does not travel without you in the room.',
+ del:'Consistency under a real deadline, visible to other people, is what is unproven here.'};
+function renderReading(){
+  if(!S.target) return;
+  const m=measured(),t=S.target.t,g=gaps(),pct=fitPct(t);
+  $('#readTargetName').textContent=`Against — ${S.target.n} · ${pct}% in registration`;
+  $('#readingIntro').textContent=`You cover ${pct}% of what ${S.target.n} demands. `+
+    (g.length? `${g.length} dimension${g.length>1?'s are':' is'} still out of registration; the largest is ${g[0].dim.n}, short by ${g[0].gap} points.`
+             : 'Every dimension is in registration — the roadmap moves to depth rather than coverage.');
+  plateRows('#platesReadRows',t);
+
+  const strong=DIMS.map(d=>({d,have:m[d.id],need:t[d.id]||0})).filter(x=>x.have>=x.need&&x.have>=45).sort((a,b)=>b.have-a.have);
+  $('#strList').innerHTML= strong.length? strong.map(x=>`
+    <button class="str" data-dim="${x.d.id}"><b>${x.d.n}</b>
+      <span class="pc">${x.have} measured · ${x.need} required</span>
+      <p>${tierOf(x.d.id).l}. Lead with this — it clears the bar for the role without further work.</p></button>`).join('')
+    : '<div class="card"><p style="margin:0;font-size:13px;color:var(--ink-soft)">Nothing clears the bar yet for this target. That is a normal reading for an ambitious goal — the roadmap is what closes it.</p></div>';
+  $$('#strList .str').forEach(b=>b.addEventListener('click',()=>traceDim(b.dataset.dim)));
+
+  $('#gapList').innerHTML= g.length? g.map(x=>{
+    const sev=x.gap>28?'var(--orange)':x.gap>14?'rgba(255,90,38,.55)':'rgba(20,22,26,.25)';
+    const label=x.gap>28?'Blocking':x.gap>14?'Material':'Minor';
+    return `<button class="gap" data-dim="${x.dim.id}">
+      <span class="sev" style="background:${sev}"></span>
+      <span><span class="gn">${x.dim.n}</span><span class="gd">${label} gap. ${tierOf(x.dim.id).l} today. ${GAP_NARRATIVE[x.dim.id]}${x.gap>28?' This one blocks the role on its own.':''}</span></span>
+      <span class="gm">${x.have} → ${x.need}<span>short by ${x.gap}</span></span></button>`;}).join('')
+    : '<div class="card"><p style="margin:0">No gaps against this target.</p></div>';
+  $$('#gapList .gap').forEach(b=>b.addEventListener('click',()=>traceDim(b.dataset.dim)));
+  renderReadiness();
+}
+
+/* ===================== 5 · ROADMAP ===================== */
+function buildPlan(){
+  const g=gaps(), items=[];
+  g.forEach(x=>{
+    const pool=INTERVENTIONS[x.dim.id]||[];
+    const count=x.gap>28?2:1;
+    pool.slice(0,count).forEach((iv,i)=>items.push({
+      id:x.dim.id+'-'+i,...iv,dim:x.dim.id,
+      lift:Math.max(3,Math.min(x.gap,Math.round(x.gap*(count===2?0.6:0.9))))
+    }));
+  });
+  S.plan={key:S.target.n,items};
+}
+function renderRoadmap(){
+  if(!S.target) return;
+  if(!S.plan||S.plan.key!==S.target.n) buildPlan();
+  const items=S.plan.items;
+  if(!items.length){
+    $('#roadBar').innerHTML='<div><div class="lbl">Plan</div><div class="big">In registration</div></div><div class="grow" style="font-size:12.5px;color:var(--ink-soft)">No gaps against this target. The next plan should raise depth, not coverage.</div>';
+    $('#roadBody').innerHTML='<div class="card"><p style="margin:0">Nothing to close. Set a more demanding target to generate a new plan.</p></div>';
+    $('#roadIntro').textContent='No gaps to close against this target.';
+    return;
+  }
+  const phases=[{n:'Start now',w:'Weeks 1–6',i:[]},{n:'Next',w:'Weeks 7–14',i:[]},{n:'Then',w:'Weeks 15–24',i:[]}];
+  let acc=0;
+  items.forEach(it=>{ const p=acc<7?0:acc<15?1:2; phases[p].i.push(it); acc+=it.w; });
+  const totalW=items.reduce((a,b)=>a+b.w,0);
+  const doneW=items.filter(i=>S.done.has(i.id)).reduce((a,b)=>a+b.w,0);
+  const pct=Math.round(doneW/totalW*100);
+
+  $('#roadIntro').textContent=`${items.length} milestones, about ${totalW} weeks of deliberate work, ordered so the blocking gaps close first. Each ends in an artifact CELTM can verify — that is what raises your passport tier, not the hours.`;
+  $('#roadBar').innerHTML=`
+    <div><div class="lbl">Completed</div><div class="big">${S.done.size}/${items.length}</div></div>
+    <div class="grow"><div class="lbl">${doneW} of ${totalW} weeks · readiness ${fitPct(S.target.t)}%</div>
+      <div class="trk"><i style="width:${pct}%"></i></div></div>
+    <button class="btn ghost sm" id="clearDone">Clear all ticks</button>`;
+  $('#clearDone').addEventListener('click',()=>{ S.done.clear(); renderRoadmap(); refreshAll(); toast('Milestones cleared'); });
+
+  $('#roadBody').innerHTML=phases.filter(p=>p.i.length).map(p=>`
+    <div class="phase"><div class="phase-h"><h3>${p.n}</h3><span class="wk">${p.w}</span></div>
+    ${p.i.map(it=>{
+      const done=S.done.has(it.id);
+      return `<div class="mile" data-done="${done?1:0}">
+        <button class="tick-btn" data-mile="${it.id}" aria-pressed="${done}" aria-label="Mark ${it.t} complete">${done?'✓':''}</button>
+        <div><div class="mt">${it.t}</div><div class="md">${it.d}</div>
+          <div class="proof"><em>Proof</em><span>${it.p}</span>${done?'<em style="color:var(--blue)">accepted</em>':''}</div></div>
+        <div class="rt"><div class="lift">+${it.lift}</div><div class="lb">${DN(it.dim).s} · ${it.w} week${it.w>1?'s':''}</div></div>
+      </div>`;}).join('')}</div>`).join('');
+
+  $$('[data-mile]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.mile, it=items.find(x=>x.id===id);
+    if(S.done.has(id)){ S.done.delete(id); toast('Milestone un-ticked'); }
+    else{ S.done.add(id); toast(`Proof accepted · ${DN(it.dim).s} +${it.lift}`); }
+    S.issued=null;
+    renderRoadmap(); refreshAll();
+  }));
+}
+
+/* ===================== 6 · PASSPORT ===================== */
+function passportNo(){
+  const seed=Array.from(S.added).join('')+(S.target?S.target.n:'')+S.done.size;
+  let h=0; for(let i=0;i<seed.length;i++) h=(h*31+seed.charCodeAt(i))>>>0;
+  return 'CELTM-IN-2026-'+String(h%100000).padStart(5,'0');
+}
+function issuePassport(){
+  S.issued={no:passportNo(),date:new Date()};
+}
+function renderPassport(){
+  if(!S.issued) issuePassport();
+  const m=measured(),pct=fitPct(S.target.t);
+  const verified=DIMS.filter(d=>tierOf(d.id).c==='t2').length;
+  const cleared=CAREERS.filter(c=>fitPct(c.t)>=72);
+  const d=S.issued.date;
+  $('#passport').innerHTML=`
+    <div class="pp-top">
+      <div><div class="mk">CELTM</div><div class="sub">Skills Passport · Republic of India · DPDP compliant</div></div>
+      <div class="no">${S.issued.no}<span>Passport number</span></div>
+    </div>
+    <div class="pp-body">
+      <div class="pp-holder">
+        <div><span class="lbl">Holder</span><span class="v">Learner Profile</span></div>
+        <div><span class="lbl">Issued</span><span class="v">${d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</span></div>
+        <div><span class="lbl">Assessed against</span><span class="v">${S.target.n}</span></div>
+      </div>
+      <div class="pp-dims">${DIMS.map(dm=>{const t=tierOf(dm.id);return `<div class="pp-dim">
+        <div class="dn">${dm.n}</div><div class="dv">${m[dm.id]}</div><div class="tier ${t.c}">${t.l}</div></div>`}).join('')}</div>
+      <div class="pp-foot">
+        <div><span class="lbl">What this document asserts</span>
+          <ul>
+            <li>${S.added.size} evidence sources read; ${verified} of 6 dimensions verified by both evidence and live assessment.</li>
+            <li>${pct}% coverage against ${S.target.n} as of this reading${S.done.size?`, including ${S.done.size} verified roadmap proof${S.done.size>1?'s':''}`:''}.</li>
+            <li>${cleared.length?`Clears the bar for: ${cleared.map(c=>c.n).join(', ')}.`:'No role cleared at 72% yet — the roadmap is the route there.'}</li>
+            <li>${(function(){
+              const w=DIMS.map(d=>({d,t:staleIn(d.id)})).filter(o=>o.t!==null).sort((a,b)=>a.t-b.t)[0];
+              const short=DIMS.filter(d=>shortToday(d.id)).length;
+              if(w) return `On current drift, ${w.d.n} falls below the bar for this target in ${w.t} months without renewal.`;
+              if(short) return `${short} dimension${short>1?'s':''} sit${short>1?'':'s'} below the bar today — the roadmap is the route back.`;
+              return 'No dimension is projected below the bar inside five years at current drift.';})()}</li>
+            <li>Every score traces to its source. Employers verify at celtm.io/v/${S.issued.no.slice(-5)}.</li>
+          </ul></div>
+        <div class="stamp">Verified<br>reading<em>${d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}</em></div>
+      </div>
+    </div>`;
+}
+function verifierView(){
+  const m=measured();
+  openDrawer(`
+    <span class="lbl">Employer verifier · celtm.io/v/${S.issued.no.slice(-5)}</span>
+    <h3 style="margin-top:6px">Passport ${S.issued.no}</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px">This is what an employer sees when they open the verify link. Scores are read-only; every one expands to its sources.</p>
+    <div class="trace">
+      ${DIMS.map(d=>{const t=tierOf(d.id),{src}=evidenceRaw();
+        return `<div class="trace-sec">
+          <span class="lbl">${d.n} — ${t.l}</span>
+          <div class="calc"><span style="color:var(--blue)">${m[d.id]}</span> <u>from</u> ${new Set(src[d.id].map(s=>s.from)).size} source(s)${Object.keys(S.responses).some(k=>S.quiz[+k]&&S.quiz[+k].d===d.id)?' + live assessment':''}</div>
+        </div>`}).join('')}
+      <div class="trace-sec"><span class="lbl">Integrity</span>
+        <div class="trace-item">Issued by CELTM Global · reading dated ${S.issued.date.toLocaleDateString('en-IN')}<span>Re-issued automatically when new proof is accepted.</span><b>tamper-evident</b></div></div>
+    </div>`);
+}
+function exportData(){
+  const m=measured();
+  const payload={
+    issued:S.issued?S.issued.no:null,
+    target:S.target?{name:S.target.n,required:S.target.t}:null,
+    measured:m,
+    tiers:Object.fromEntries(DIMS.map(d=>[d.id,tierOf(d.id).l])),
+    sources:activeArtifacts().map(a=>({title:a.t,kind:a.ico,signals:a.sig})),
+    assessment:S.quiz.map((q,i)=>({dimension:q.d,layer:q.layer,question:q.stem,score:S.responses[i]??null})),
+    roadmap:S.plan?S.plan.items.map(i=>({...i,complete:S.done.has(i.id)})):[],
+    readiness:S.target?fitPct(S.target.t):null
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download='celtm-passport-data.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('Data downloaded');
+}
+
+/* ===================== 7 · OPPORTUNITIES ===================== */
+function scoreRoles(){
+  const m=measured();
+  return ROLES.map(r=>{
+    const keys=Object.keys(r.need); let short=0,worst=null;
+    keys.forEach(k=>{const s=Math.max(0,r.need[k]-m[k]); short+=s; if(!worst||s>worst.s) worst={k,s};});
+    const pct=clamp(Math.round(100-(short/keys.length)*1.7),15,99);
+    return {...r,pct,worst,short,open:short<=6,near:short>6&&short<=22};
+  }).sort((a,b)=>b.pct-a.pct);
+}
+function renderOpps(){
+  const m=measured(), scored=scoreRoles();
+  const shown=scored.filter(r=> S.oppFilter==='all' ? true
+    : S.oppFilter==='open' ? r.open
+    : S.oppFilter==='near' ? r.near
+    : S.saved.has(r.id));
+  $('#oppCount').textContent=`${shown.length} of ${scored.length} shown · ${scored.filter(r=>r.open).length} open`;
+  $('#oppList').innerHTML= shown.length? shown.map(r=>{
+    const wd=DN(r.worst.k);
+    return `<div class="opp" data-open="${r.open?1:0}" data-exp="0" data-role="${r.id}">
+      <div class="opp-top">
+        <div><div class="on">${r.n}</div><div class="oc">${r.c}</div>
+          <div class="ob">${r.open?'Open to you now. Your passport meets every published requirement — apply with it attached.'
+            :`Blocked by <b>${wd.n}</b> — ${r.worst.s} points short of the ${r.need[r.worst.k]} this employer publishes.`}</div></div>
+        <div class="meter"><div class="p">${r.pct}%</div><div class="s">${r.open?'Open now':r.near?'Within reach':'Locked'}</div></div>
+      </div>
+      <div class="octl">
+        <button class="btn ghost sm" data-act="exp">Requirements</button>
+        <button class="btn ghost sm" data-act="save">${S.saved.has(r.id)?'Saved ✓':'Save role'}</button>
+        <button class="btn sm" data-act="apply" ${r.open?'':'disabled'}>${r.open?'Apply with passport':'Locked'}</button>
+      </div>
+      <div class="opp-detail">
+        <span class="lbl">Published requirement vs your reading</span>
+        <div style="margin-top:10px">${Object.keys(r.need).map(k=>{
+          const have=m[k],need=r.need[k],gap=Math.max(0,need-have);
+          return `<div class="row"><span class="name">${DN(k).n}<em>${DN(k).s}</em></span>
+            <span class="track"><i class="bar tgt" style="width:${need}%"></i><i class="bar msr" style="width:${have}%"></i></span>
+            <span class="num">${have}${gap?`<s>−${gap}</s>`:'<u>clear</u>'}</span></div>`;}).join('')}</div>
+        ${r.open?'':`<p style="font-size:12.5px;color:var(--ink-soft);margin:10px 0 0">Closing the ${DN(r.worst.k).n} milestones on your roadmap is the shortest path to this one.</p>`}
+      </div>
+    </div>`;}).join('')
+    : '<div class="card"><p style="margin:0">No roles under this filter yet. Close a roadmap milestone, or switch back to all roles.</p></div>';
+
+  $$('#oppList .opp').forEach(card=>{
+    card.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
+      const id=card.dataset.role, act=b.dataset.act;
+      if(act==='exp') card.dataset.exp = card.dataset.exp==='1'?'0':'1';
+      if(act==='save'){ S.saved.has(id)?S.saved.delete(id):S.saved.add(id); renderOpps(); toast(S.saved.has(id)?'Role saved':'Role removed'); }
+      if(act==='apply'){ const r=scored.find(x=>x.id===id); applyDrawer(r); }
+    }));
+  });
+
+  const g=gaps(), locked=scored.filter(r=>!r.open).length;
+  $('#oppProjection').textContent = g.length
+    ? `Closing the first two roadmap milestones lifts ${g[0].dim.n}${g[1]?' and '+g[1].dim.n:''}, which moves your ${S.target.n} coverage from ${fitPct(S.target.t)}% upward and unlocks up to ${Math.min(locked,2)} of the ${locked} locked roles above. CELTM re-reads the passport each time you tick a proof.`
+    : 'You are open to every role listed. The next reading should raise depth on your strongest dimensions rather than coverage.';
+}
+function applyDrawer(r){
+  openDrawer(`
+    <span class="lbl">Application prepared</span>
+    <h3 style="margin-top:6px">${r.n}</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px">${r.c}</p>
+    <div class="trace">
+      <div class="trace-sec"><span class="lbl">What the employer receives</span>
+        <div class="trace-item">Skills Passport ${S.issued?S.issued.no:passportNo()}<span>Read-only reading with verification tiers</span><b>attached</b></div>
+        <div class="trace-item">${S.added.size} evidence sources, verifiable at source<span>Certificates, repositories, publications, profiles</span><b>attached</b></div>
+        <div class="trace-item">Assessment record, ${Object.keys(S.responses).length} responses<span>Layer 1, 2 and 3 items with dimension tags</span><b>attached</b></div>
+        ${S.done.size?`<div class="trace-item">${S.done.size} accepted roadmap proof${S.done.size>1?'s':''}<span>Artifacts CELTM has verified since your first reading</span><b>attached</b></div>`:''}
+      </div>
+      <div class="trace-sec"><span class="lbl">No CV required</span>
+        <div class="calc">match <u>→</u> ${r.pct}%<br>published bar <u>→</u> ${Object.keys(r.need).map(k=>DN(k).s+' '+r.need[k]).join(', ')}<br><span style="color:var(--blue)">status <u>→</u> submitted</span></div>
+      </div>
+    </div>`);
+  toast('Application submitted with passport');
+}
+
+/* ===================== 8 · BRIEFING ===================== */
+function issueMeta(){
+  const now=new Date(), monday=new Date(now);
+  monday.setDate(now.getDate()-((now.getDay()+6)%7));
+  const jan=new Date(monday.getFullYear(),0,1);
+  const wk=Math.ceil((((monday-jan)/86400000)+jan.getDay()+1)/7);
+  return {wk,monday};
+}
+function briefItems(){
+  const g=gaps(), m=measured();
+  const rank=d=>{
+    const gp=g.find(x=>x.dim.id===d);
+    return gp? 1000+gp.gap*gp.need/10 : 100+m[d]/10;
+  };
+  return BRIEF.filter(b=>!S.muted.has(b.id))
+    .map(b=>({...b,r:rank(b.dim)+(b.kind==='bar'?300:b.kind==='gap'?200:0)}))
+    .sort((a,b)=>b.r-a.r).slice(0,7);
+}
+function renderBriefing(){
+  if(!S.target) return;
+  const items=briefItems(), {wk,monday}=issueMeta();
+  const g=gaps();
+  $('#briefIntro').textContent=`Filtered to ${S.target.n} and to the dimensions you are short on${g.length?` — currently ${g.slice(0,2).map(x=>x.dim.n).join(' and ')}`:''}. Seven items, then it ends. Two of them change what your target requires.`;
+  $('#issueNo').textContent='No. '+wk;
+  $('#issueDate').textContent='Week of '+monday.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  const readCount=items.filter(i=>S.read.has(i.id)).length;
+  $('#issueProg').textContent=`${readCount} of ${items.length} read · next issue Monday`;
+
+  if(items.length && readCount===items.length){
+    $('#briefBody').innerHTML=`<div class="cleared"><div class="big">Briefing cleared</div>
+      <p>Nothing else this week. ${S.applied.size?`${S.applied.size} requirement shift${S.applied.size>1?'s':''} applied to your plate — check your reading.`:'You can still apply the requirement shifts above by un-reading them, or move on to practice.'}</p>
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button class="btn sm" id="clearedPractice">Practice a problem <span class="arw">→</span></button>
+        <button class="btn ghost sm" id="clearedReset">Show the issue again</button></div></div>`;
+    $('#clearedPractice').addEventListener('click',()=>go('practice'));
+    $('#clearedReset').addEventListener('click',()=>{ items.forEach(i=>S.read.delete(i.id)); renderBriefing(); });
+    return;
+  }
+
+  $('#briefBody').innerHTML=items.map(b=>{
+    const read=S.read.has(b.id), applied=S.applied.has(b.id);
+    const flag=b.kind==='bar'?['f-bar','Shifts the bar']:b.kind==='gap'?['f-gap','Closes a gap']:['f-aware','Worth knowing'];
+    return `<div class="item ${b.kind}" data-item="${b.id}" data-read="${read?1:0}">
+      <span class="flag ${flag[0]}">${flag[1]} · ${DN(b.dim).s}</span>
+      <div class="it">${b.title}</div>
+      <div class="src">${b.src}${b.hours?` · about ${b.hours} hours to apply`:''}</div>
+      <div class="sum">${b.sum}</div>
+      <div class="why"><em>Why you're seeing this</em>${b.why}${b.kind==='bar'?` Applying it raises the ${DN(b.dim).n} requirement by ${b.delta}.`:''}</div>
+      <div class="ictl">
+        ${b.kind==='bar'?`<button class="btn sm" data-act="apply" ${applied?'disabled':''}>${applied?'Applied to plate ✓':`Apply to my plate (+${b.delta} required)`}</button>`:''}
+        ${b.kind==='gap'?`<button class="btn sm" data-act="practice">Find a problem for this</button>`:''}
+        <button class="btn ghost sm" data-act="read">${read?'Read ✓':'Mark read'}</button>
+        <button class="btn ghost sm" data-act="mute">Not relevant</button>
+      </div></div>`;
+  }).join('');
+
+  $$('#briefBody .item').forEach(card=>{
+    const id=card.dataset.item, b=BRIEF.find(x=>x.id===id);
+    card.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click',()=>{
+      const act=btn.dataset.act;
+      if(act==='read'){ S.read.has(id)?S.read.delete(id):S.read.add(id); }
+      if(act==='mute'){ S.muted.add(id); toast('Filter updated — fewer items like this'); }
+      if(act==='practice'){ S.probFilter='gaps'; go('practice'); return; }
+      if(act==='apply'){
+        S.target.t[b.dim]=Math.min(99,(S.target.t[b.dim]||0)+b.delta);
+        S.applied.add(id); S.read.add(id); S.plan=null; S.issued=null;
+        toast(`${DN(b.dim).n} requirement now ${S.target.t[b.dim]} — your gap widened`);
+      }
+      renderBriefing(); renderSteps(); renderReadiness();
+    }));
+  });
+}
+
+/* ===================== 9 · PRACTICE ===================== */
+function problemList(){
+  const g=gaps(), gapIds=g.map(x=>x.dim.id);
+  let list=PROBLEMS.slice();
+  if(S.probFilter==='gaps') list=list.filter(p=>gapIds.includes(p.dim)||gapIds.includes(p.also));
+  if(S.probFilter==='quick') list=list.filter(p=>p.h<6);
+  if(S.probFilter==='solved') list=list.filter(p=>S.solved.has(p.id));
+  return list.sort((a,b)=>{
+    const ga=gapIds.indexOf(a.dim), gb=gapIds.indexOf(b.dim);
+    return (ga<0?99:ga)-(gb<0?99:gb);
+  });
+}
+function renderPractice(){
+  if(!S.target) return;
+  const g=gaps(), list=problemList();
+  $('#practiceIntro').textContent=`Problem statements contributed by employers, ordered by how directly they close your gaps${g.length?` — ${g[0].dim.n} first`:''}. Reading the briefing keeps you current; submitting one of these is what actually moves the plate.`;
+  $('#probCount').textContent=`${list.length} shown · ${S.solved.size} submitted`;
+  $('#probBody').innerHTML= list.length? list.map(p=>{
+    const solved=S.solved.has(p.id);
+    return `<div class="prob" data-prob="${p.id}" data-exp="0" data-solved="${solved?1:0}">
+      <div class="prob-top">
+        <div><div class="pt">${p.t}</div><div class="porg">${p.org}</div><div class="pb">${p.b}</div></div>
+        <div class="pmeta"><div class="dots">${'●'.repeat(p.d)}${'○'.repeat(3-p.d)}</div>
+          <div class="hrs">${p.h} hours</div>
+          <div class="hrs" style="color:var(--blue)">${DN(p.dim).s}${p.also?' + '+DN(p.also).s:''}</div></div>
+      </div>
+      <div class="pctl">
+        <button class="btn ghost sm" data-act="exp">Full brief</button>
+        <button class="btn sm" data-act="submit" ${solved?'disabled':''}>${solved?'Submitted ✓':'Submit solution'}</button>
+      </div>
+      <div class="prob-detail">
+        <div class="constraint"><em>Constraint</em>${p.con}</div>
+        <span class="lbl" style="display:block;margin-top:12px">What a passing submission contains</span>
+        <ul class="crit">${p.c.map(c=>`<li>${c}</li>`).join('')}</ul>
+        <p style="font-size:12px;color:var(--mute);margin:10px 0 0">Accepted submissions are added to your evidence as a CELTM-verified source, which counts toward your verification tier.</p>
+      </div></div>`;}).join('')
+    : '<div class="card"><p style="margin:0">No problems under this filter. Switch to all problems, or close a gap and come back.</p></div>';
+
+  $$('#probBody .prob').forEach(card=>{
+    const id=card.dataset.prob, p=PROBLEMS.find(x=>x.id===id);
+    card.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{
+      if(b.dataset.act==='exp') card.dataset.exp = card.dataset.exp==='1'?'0':'1';
+      if(b.dataset.act==='submit') submitDrawer(p);
+    }));
+  });
+}
+function submitDrawer(p){
+  openDrawer(`
+    <span class="lbl">Submit for review</span>
+    <h3 style="margin-top:6px">${p.t}</h3>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px">${p.org}</p>
+    <div class="subform">
+      <span class="lbl" style="display:block;margin-top:14px">What a passing submission contains</span>
+      <ul class="crit">${p.c.map(c=>`<li>${c}</li>`).join('')}</ul>
+      <label class="lbl" for="subLink">Link to your work</label>
+      <input class="inp" id="subLink" placeholder="Repository, document or recording" style="margin-top:5px">
+      <label class="lbl" for="subNote">What you built, and what you would do differently</label>
+      <textarea id="subNote" placeholder="Two or three sentences. Reviewers read this first."></textarea>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn" id="subGo">Submit for review</button>
+        <button class="btn ghost" id="subCancel">Cancel</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--mute);margin-top:12px">Review is what makes this worth something. In a live deployment this queues for AI pre-screen, then peer or expert review — self-attestation alone would put the passport back to being a CV.</p>
+    </div>`);
+  $('#subCancel').addEventListener('click',closeDrawer);
+  $('#subGo').addEventListener('click',()=>{
+    const link=$('#subLink').value.trim(), note=$('#subNote').value.trim();
+    if(!link&&!note){ toast('Add a link or a short note first'); $('#subLink').focus(); return; }
+    acceptSubmission(p,link);
+  });
+}
+function acceptSubmission(p,link){
+  const pts=[0,20,30,42][p.d];
+  const sig=[[`Solved an employer problem statement: ${p.t.toLowerCase()}`,p.dim,pts]];
+  if(p.also) sig.push([`Secondary capability demonstrated in the same build`,p.also,Math.round(pts*0.5)]);
+  S.solved.add(p.id);
+  S.issued=null; S.plan=null;
+  addArtifact({ico:'CELTM · VERIFIED BUILD',t:p.t,
+    m:`Practice build · ${link||'no link supplied'} · reviewed ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}`,
+    sig});
+  closeDrawer();
+  toast(`Accepted · ${DN(p.dim).s} +${pts} raw · plate moved`);
+  renderPractice(); refreshAll();
+}
+
+/* ===================== HOW SCORING WORKS ===================== */
+function howDrawer(){
+  openDrawer(`
+    <span class="lbl">Method</span>
+    <h3 style="margin-top:6px">How the reading is built</h3>
+    <div class="trace">
+      <div class="trace-sec"><span class="lbl">1 · Evidence</span>
+        <div class="trace-item">Each source contributes raw points to one or more dimensions.<span>Points pass through a saturating curve, so a fourth certificate is worth less than the first.</span><b>94 × (1 − e^(−raw/78))</b></div></div>
+      <div class="trace-sec"><span class="lbl">2 · Assessment</span>
+        <div class="trace-item or">Questions are selected by gap size against your target.<span>Three layers: capability traits, domain simulations, and probes aimed at your own uploads.</span><b>mean of item scores</b></div></div>
+      <div class="trace-sec"><span class="lbl">3 · Blend</span>
+        <div class="calc">tested <u>→</u> evidence × 0.55 + assessment × 0.45<br>untested <u>→</u> evidence × 0.90<br>roadmap proof <u>→</u> + accepted lift</div></div>
+      <div class="trace-sec"><span class="lbl">4 · Verification tier</span>
+        <div class="trace-item">Two independent sources plus a live assessment gives the top tier.<span>Tier is what an employer trusts — not the number.</span><b>simulation verified</b></div></div>
+      <div class="trace-sec"><span class="lbl">Worth arguing about</span>
+        <div class="trace-item" style="border-left-color:var(--mute)">The 55/45 blend is a policy choice.<span>In a real deployment it should be tunable per institution or cohort, not a constant.</span></div></div>
+    </div>`);
+}
+
+/* ===================== WIRING ===================== */
+$('#toFit').addEventListener('click',()=>go('fit'));
+$('#toAssess').addEventListener('click',()=>go('assess'));
+$('#toRoadmap').addEventListener('click',()=>go('roadmap'));
+$('#toPassport').addEventListener('click',()=>go('passport'));
+$('#toOpps').addEventListener('click',()=>go('opps'));
+$('#backRoad').addEventListener('click',()=>go('roadmap'));
+$('#toPractice2').addEventListener('click',()=>go('practice'));
+$('#toBrief2').addEventListener('click',()=>go('briefing'));
+$('#toRead2').addEventListener('click',()=>go('reading'));
+$('#markAllRead').addEventListener('click',()=>{ briefItems().forEach(i=>S.read.add(i.id)); renderBriefing(); renderSteps(); toast('Briefing cleared'); });
+$$('#probFilters .chip').forEach(b=>b.addEventListener('click',()=>{
+  S.probFilter=b.dataset.pf;
+  $$('#probFilters .chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  renderPractice();
+}));
+$('#goalGo').addEventListener('click',setGoal);
+$('#goalInput').addEventListener('keydown',e=>{ if(e.key==='Enter') setGoal(); });
+$('#retake').addEventListener('click',()=>{ S.responses={}; S.qIndex=0; go('assess'); renderQ(); toast('Paper reset'); });
+$('#changeTarget').addEventListener('click',()=>go('fit'));
+$('#rebuildPlan').addEventListener('click',()=>{ S.plan=null; S.done.clear(); renderRoadmap(); refreshAll(); toast('Plan rebuilt from current reading'); });
+$('#reissue').addEventListener('click',()=>{ issuePassport(); renderPassport(); toast('Passport re-issued'); });
+$('#verifyBtn').addEventListener('click',verifierView);
+$('#printBtn').addEventListener('click',()=>window.print());
+$('#copyLink').addEventListener('click',()=>{
+  const l='https://celtm.io/v/'+(S.issued?S.issued.no.slice(-5):'00000');
+  if(navigator.clipboard) navigator.clipboard.writeText(l).then(()=>toast('Verify link copied'),()=>toast(l));
+  else toast(l);
+});
+$('#addAll').addEventListener('click',()=>{
+  S.library.forEach(a=>S.added.add(a.id));
+  renderArtifacts(); renderLedger(); renderSteps(); toast('All sample sources read');
+});
+$('#restart').addEventListener('click',resetAll);
+$('#lnkReset').addEventListener('click',resetAll);
+$('#lnkExport').addEventListener('click',exportData);
+$('#lnkHow').addEventListener('click',howDrawer);
+function resetAll(){
+  S.library=SAMPLES.map(a=>({...a,sig:a.sig.map(s=>[...s]),user:false}));
+  S.added.clear(); S.target=null; S.responses={}; S.quiz=[]; S.qIndex=0;
+  S.plan=null; S.done.clear(); S.saved.clear(); S.issued=null; S.oppFilter='all';
+  S.read.clear(); S.applied.clear(); S.muted.clear(); S.solved.clear(); S.probFilter='gaps';
+  S.horizon=0; S.age={}; S.lift={}; S.renews=0;
+  const hz=$('#hzSlider'); if(hz) hz.value=0;
+  renderArtifacts(); renderLedger(); go('intake'); toast('Everything reset');
+}
+$$('#plateToggle button').forEach(b=>b.addEventListener('click',()=>{
+  S.plate=b.dataset.plate;
+  $$('#plateToggle button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  $$('.plates').forEach(p=>p.dataset.plate=S.plate);
+}));
+$$('#oppFilters .chip').forEach(b=>b.addEventListener('click',()=>{
+  S.oppFilter=b.dataset.filter;
+  $$('#oppFilters .chip').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+  renderOpps();
+}));
+
+/* file + link intake */
+const drop=$('#drop'), fileInput=$('#fileInput');
+drop.addEventListener('click',()=>fileInput.click());
+drop.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInput.click(); }});
+fileInput.addEventListener('change',e=>{ handleFiles(e.target.files); fileInput.value=''; });
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.dataset.drag='1';}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.dataset.drag='0';}));
+drop.addEventListener('drop',e=>{ if(e.dataTransfer&&e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+
+$('#linkAdd').addEventListener('click',addLink);
+$('#linkInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addLink(); });
+function addLink(){
+  const v=$('#linkInput').value.trim();
+  if(!v){ toast('Paste a link first'); $('#linkInput').focus(); return; }
+  const inf=inferLink(v);
+  const clean=v.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  addArtifact({ico:inf.ico,t:clean,m:`${inf.lbl} · read on ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}`,sig:inf.sig});
+  $('#linkInput').value='';
+}
+$('#linkHints').innerHTML=['https://github.com/yourname','https://linkedin.com/in/yourname','https://scholar.google.com/citations','https://kaggle.com/yourname']
+  .map(u=>`<button class="chip" data-url="${u}">${u.replace(/^https:\/\//,'').split('/')[0]}</button>`).join('');
+$$('#linkHints .chip').forEach(b=>b.addEventListener('click',()=>{ $('#linkInput').value=b.dataset.url; addLink(); }));
+
+/* freshness controls */
+$('#hzSlider').addEventListener('input',e=>{ S.horizon=+e.target.value; renderDecay(); });
+$('#toBriefFromDecay').addEventListener('click',()=>go('briefing'));
+$('#toRoadFromDecay').addEventListener('click',()=>go('roadmap'));
+
+/* boot */
+renderSteps(); renderArtifacts(); renderLedger(); renderReadiness();
+</script>
+</body>
+</html>

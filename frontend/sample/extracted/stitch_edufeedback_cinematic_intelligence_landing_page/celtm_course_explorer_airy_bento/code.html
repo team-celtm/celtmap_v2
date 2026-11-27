@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed-dim":"#ffb3b0","surface-container-low":"#f3f3f9","on-secondary-fixed":"#07006c","inverse-primary":"#ffb3b0","on-error":"#ffffff","on-tertiary-fixed-variant":"#003ea8","on-tertiary-fixed":"#00174b","surface-container":"#ededf3","error":"#ba1a1a","surface-container-highest":"#e2e2e8","tertiary-fixed-dim":"#b4c5ff","secondary":"#4648d4","on-primary-fixed-variant":"#8c1520","inverse-surface":"#2f3035","surface-bright":"#f9f9ff","on-surface":"#1a1c20","surface-tint":"#ae2f34","secondary-container":"#6063ee","inverse-on-surface":"#f0f0f6","tertiary-fixed":"#dbe1ff","surface-container-lowest":"#ffffff","on-secondary-fixed-variant":"#2f2ebe","tertiary-container":"#7397ff","error-container":"#ffdad6","on-surface-variant":"#584140","on-tertiary":"#ffffff","tertiary":"#0053db","outline":"#8c706f","on-secondary-container":"#fffbff","surface-dim":"#d9d9df","outline-variant":"#e0bfbd","surface":"#f9f9ff","on-tertiary-container":"#002c7e","on-error-container":"#93000a","on-secondary":"#ffffff","on-primary-container":"#6d0010","on-background":"#1a1c20","on-primary":"#ffffff","primary":"#ae2f34","secondary-fixed":"#e1e0ff","surface-variant":"#e2e2e8","primary-fixed":"#ffdad8","background":"#f9f9ff","primary-container":"#ff6b6b","secondary-fixed-dim":"#c0c1ff","surface-container-high":"#e8e8ed","on-primary-fixed":"#410006"},"borderRadius":{"DEFAULT":"1rem","lg":"2rem","xl":"3rem","full":"9999px"},"spacing":{"gutter":"1.25rem","space-xl":"2.25rem","margin":"2rem","space-md":"1rem","space-xs":"0.25rem","margin-mobile":"1rem","gutter-mobile":"0.75rem","space-sm":"0.5rem","space-lg":"1.5rem"},"fontFamily":{"metric-mono":["Space Grotesk"],"headline-lg":["Space Grotesk"],"body-md":["Hanken Grotesk"],"body-sm":["Hanken Grotesk"],"body-lg":["Hanken Grotesk"],"headline-sm":["Space Grotesk"],"display-hero":["Space Grotesk"],"headline-md":["Space Grotesk"],"label-caps":["Space Grotesk"],"headline-xl-mobile":["Space Grotesk"],"headline-xl":["Space Grotesk"],"display-hero-mobile":["Space Grotesk"]},"fontSize":{"metric-mono":["24px",{"lineHeight":"28px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"600"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"body-lg":["18px",{"lineHeight":"28px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","letterSpacing":"0em","fontWeight":"600"}],"display-hero":["56px",{"lineHeight":"64px","letterSpacing":"-0.03em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-caps":["12px",{"lineHeight":"16px","letterSpacing":"0.08em","fontWeight":"700"}],"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-xl":["40px",{"lineHeight":"48px","letterSpacing":"-0.02em","fontWeight":"600"}],"display-hero-mobile":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"700"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-[76px] bg-surface-container-lowest border-r border-outline-variant/30 z-50 flex flex-col items-center justify-between py-space-md shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="flex flex-col items-center w-full gap-space-lg"><a class="flex items-center gap-space-xs group focus:outline-none" data-path="dashboard" href="#"><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface font-bold">CELTM</span><span class="w-1.5 h-1.5 rounded-full bg-secondary mb-1"></span></a><nav class="flex flex-col items-center w-full gap-space-xs px-space-xs" data-active-classes="bg-primary-container text-on-primary-container shadow-sm"><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="dashboard" href="#" title="Dashboard"><span class="material-symbols-outlined text-[22px]">dashboard</span></a><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="my-learning" href="#" title="My Learning"><span class="material-symbols-outlined text-[22px]">local_library</span></a><a aria-current="page" class="w-12 h-12 flex items-center justify-center rounded-full transition-all bg-primary-container text-on-primary-container shadow-sm" data-path="courses" href="#" title="Courses"><span class="material-symbols-outlined text-[22px]">school</span></a><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="practice" href="#" title="Practice"><span class="material-symbols-outlined text-[22px]">terminal</span></a><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="assessments" href="#" title="Assessments"><span class="material-symbols-outlined text-[22px]">quiz</span></a><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="schedule" href="#" title="Schedule"><span class="material-symbols-outlined text-[22px]">calendar_today</span></a><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="resources" href="#" title="Resources"><span class="material-symbols-outlined text-[22px]">folder_open</span></a><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="community" href="#" title="Community"><span class="material-symbols-outlined text-[22px]">group</span></a></nav></div><div class="flex flex-col items-center w-full gap-space-xs px-space-xs"><nav class="flex flex-col items-center w-full gap-space-xs" data-active-classes="bg-primary-container text-on-primary-container shadow-sm"><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="settings" href="#" title="Settings"><span class="material-symbols-outlined text-[22px]">settings</span></a><a class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="help" href="#" title="Help &amp; Support"><span class="material-symbols-outlined text-[22px]">help_outline</span></a></nav></div></aside><div class="pl-[76px]"><header class="fixed top-0 left-[76px] right-0 h-[72px] bg-surface/85 backdrop-blur-xl border-b border-outline-variant/30 z-40 px-space-lg flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-sm"><span class="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-wider">Workspace</span><span class="text-outline-variant font-label-caps">/</span><span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Overview</span></div><div class="flex-1 max-w-xl mx-space-lg hidden md:block"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-space-md text-on-surface-variant text-[20px] pointer-events-none">search</span><input class="w-full h-11 pl-11 pr-14 rounded-full bg-surface-container-low border border-transparent hover:border-outline-variant/40 focus:border-on-surface focus:bg-surface-container-lowest font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none transition-all" placeholder="Search courses, notes, topics..." type="text"/><div class="absolute right-space-sm px-space-xs py-0.5 rounded-full bg-surface-container-highest border border-outline-variant/30 flex items-center justify-center pointer-events-none"><span class="font-label-caps text-[10px] text-on-surface-variant font-bold leading-none tracking-normal">⌘K</span></div></div></div><div class="flex items-center gap-space-md"><button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" type="button"><span class="material-symbols-outlined text-[20px]">light_mode</span></button><div class="relative"><button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span></button><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface"></span></div><div class="h-6 w-[1px] bg-outline-variant/40 mx-space-xs hidden sm:block"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden lg:flex flex-col text-left"><span class="font-headline-sm text-body-sm font-semibold text-on-surface leading-tight">Zian</span><span class="font-label-caps text-[11px] text-on-surface-variant tracking-wider uppercase leading-none mt-0.5">Student</span></div></div></div></header><main class="relative pt-[72px] bg-surface min-h-screen"><div class="max-w-[1440px] mx-auto px-space-lg lg:px-space-xl py-space-lg"><div class="flex flex-col w-full gap-space-xl">
+<!-- Dynamic Catalog Meta Bar & Title -->
+<section class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
+<div class="flex flex-col gap-space-xs max-w-2xl">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-caps text-label-caps uppercase tracking-wider">Spring 2025 Registry</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-wider">Master Catalog // V4.2</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">Explore Courses</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant font-normal">Discover master-level curriculum tailored to modern engineering.</p>
+</div>
+<!-- Live Catalog Metric Badge -->
+<div class="flex items-center gap-space-md p-space-sm rounded-full bg-surface-container-lowest shadow-sm self-start lg:self-auto">
+<div class="flex -space-x-2 pl-space-xs">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-metric-mono text-body-sm font-bold shadow-sm">AI</div>
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-metric-mono text-body-sm font-bold shadow-sm">CS</div>
+<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center font-metric-mono text-body-sm font-bold shadow-sm">QC</div>
+</div>
+<div class="pr-space-md flex flex-col">
+<span class="font-metric-mono text-body-sm font-bold text-on-surface leading-tight">64 Modules</span>
+<span class="font-label-caps text-[11px] text-on-surface-variant uppercase tracking-wider leading-none">Accredited Track</span>
+</div>
+</div>
+</section>
+<!-- Neo-Editorial Bento Hero Spotlight -->
+<section class="relative rounded-xl overflow-hidden bg-primary-container text-on-primary-container shadow-xl">
+<div class="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-secondary/15 blur-3xl pointer-events-none"></div>
+<div class="relative grid grid-cols-1 lg:grid-cols-12 min-h-[420px]">
+<!-- Spotlight Left Editorial Narrative -->
+<div class="lg:col-span-7 p-space-lg lg:p-space-xl flex flex-col justify-between gap-space-lg">
+<div class="flex flex-col gap-space-md"><div class="flex items-center gap-space-sm flex-wrap"><span class="px-space-md py-1 rounded-full bg-on-primary-container text-surface-container-lowest font-label-caps text-label-caps uppercase tracking-wider">Spotlight Immersion</span><span class="px-space-md py-1 rounded-full bg-surface-container-lowest/30 backdrop-blur-md text-on-primary-container font-label-caps text-label-caps uppercase tracking-wider">ML-890</span><span class="flex items-center gap-1 font-metric-mono text-label-caps font-bold ml-auto lg:ml-0 text-on-primary-container"><span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span> 4.98</span></div><div class="flex flex-col gap-space-xs mt-space-sm"><h2 class="font-display-hero text-headline-xl lg:text-display-hero font-bold tracking-tight text-on-primary-container leading-none">Generative Models &amp; Diffusion Dynamics</h2><p class="font-body-lg text-body-lg text-on-primary-container/85 max-w-xl mt-space-xs font-medium">Score-matching, latent ODE solvers, and multi-modal latent bridges.</p></div></div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md pt-space-md"><button class="px-space-lg py-3 rounded-full bg-on-primary-container text-surface-container-lowest font-headline-sm text-body-md font-semibold hover:opacity-95 transition-all shadow-md flex items-center justify-center gap-space-xs" type="button"><span>Claim Research Seat</span><span class="material-symbols-outlined text-[18px]">arrow_forward</span></button><button class="px-space-lg py-3 rounded-full bg-surface-container-lowest/30 backdrop-blur-md hover:bg-surface-container-lowest/40 text-on-primary-container font-headline-sm text-body-md font-semibold transition-all flex items-center justify-center gap-space-xs" type="button"><span class="material-symbols-outlined text-[18px]">download_for_offline</span><span>Lab Syllabus</span></button></div>
+</div>
+<!-- Spotlight Right Visual & Academic Meta -->
+<div class="lg:col-span-5 relative bg-secondary text-on-secondary p-space-lg lg:p-space-xl flex flex-col justify-between overflow-hidden"><div class="absolute inset-0 opacity-20 pointer-events-none"><svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100"><path d="M0,0 L100,100 M20,0 L100,80 M0,20 L80,100 M40,0 L100,60 M0,40 L60,100" fill="none" stroke="currentColor" stroke-width="0.5"></path></svg></div><div class="relative z-10 flex items-center justify-between"><span class="font-label-caps text-label-caps uppercase tracking-widest text-secondary-fixed">Curriculum Overview</span><span class="w-10 h-10 rounded-full bg-surface-container-lowest/20 flex items-center justify-center"><span class="material-symbols-outlined text-on-secondary text-[20px]">science</span></span></div><div class="relative z-10 my-auto py-space-lg flex flex-col gap-space-md"><div class="grid grid-cols-2 gap-space-md font-metric-mono"><div class="p-space-md rounded-lg bg-surface-container-lowest/10 backdrop-blur-sm"><span class="block font-label-caps text-[11px] text-secondary-fixed uppercase tracking-wider mb-1">Term Duration</span><span class="font-metric-mono text-headline-sm font-bold text-on-secondary">12 Weeks</span></div><div class="p-space-md rounded-lg bg-surface-container-lowest/10 backdrop-blur-sm"><span class="block font-label-caps text-[11px] text-secondary-fixed uppercase tracking-wider mb-1">Format</span><span class="font-metric-mono text-headline-sm font-bold text-on-secondary">Hybrid / Lab</span></div></div></div><div class="relative z-10 flex items-center justify-between text-body-sm text-secondary-fixed"><span class="font-label-caps text-label-caps uppercase text-secondary-fixed tracking-wider">Active Cohort</span><span class="px-space-sm py-0.5 rounded-full bg-surface-container-lowest/20 font-label-caps text-[11px] uppercase text-on-secondary font-bold">Enrolling Now</span></div></div>
+</div>
+</section>
+<!-- Interactive Search & Topic Filter Strip -->
+<section class="flex flex-col gap-space-md">
+<div class="flex flex-col md:flex-row items-stretch md:items-center gap-space-md">
+<!-- Search Input Container -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-space-md top-1/2 -translate-y-1/2 text-on-surface-variant text-[22px] pointer-events-none">manage_search</span>
+<input class="w-full h-12 pl-12 pr-space-lg rounded-full bg-surface-container-lowest shadow-sm font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-on-surface transition-all" id="courseSearchInput" placeholder="Filter courses by name, instructor, syllabus topic, or skill (e.g. 'Diffusion', 'Vision', 'Dr. Thorne')..." type="text"/>
+</div>
+<!-- Quick Sort / View Toggle -->
+<div class="flex items-center gap-space-xs self-end md:self-auto shrink-0">
+<button class="w-12 h-12 rounded-full bg-surface-container-lowest shadow-sm text-on-surface flex items-center justify-center hover:bg-surface-container transition-all" id="viewGridBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">grid_view</span>
+</button>
+<div class="relative">
+<select class="h-12 pl-space-md pr-space-xl rounded-full bg-surface-container-lowest shadow-sm font-body-sm text-body-sm text-on-surface font-semibold appearance-none cursor-pointer focus:outline-none">
+<option>Sort: Highest Rated</option>
+<option>Sort: Most Popular</option>
+<option>Sort: Newest Curriculum</option>
+<option>Sort: Duration (Shortest)</option>
+</select>
+<span class="material-symbols-outlined absolute right-space-sm top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Category Pill Filter Carousel -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-space-xs no-scrollbar">
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-on-surface text-surface-container-lowest font-bold shadow-sm whitespace-nowrap" data-category="all">
+        All Disciplines
+      </button>
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-surface-container-high text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-category="ai">
+        AI &amp; ML
+      </button>
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-surface-container-high text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-category="cs">
+        Computer Science
+      </button>
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-surface-container-high text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-category="ds">
+        Data Science
+      </button>
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-surface-container-high text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-category="prog">
+        Programming
+      </button>
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-surface-container-high text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-category="design">
+        Design
+      </button>
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-surface-container-high text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-category="math">
+        Math &amp; Stats
+      </button>
+<button class="category-filter-btn px-space-md py-2 rounded-full font-label-caps text-label-caps uppercase tracking-wider transition-all bg-surface-container-high text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-category="career">
+        Career
+      </button>
+</div>
+</section>
+<!-- Curated Course Grid (Neo-Editorial Bento Modules) -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg" id="courseGrid">
+<!-- Course 1: Computer Vision Fundamentals (Accent Coral) -->
+<article class="course-card group flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-xl transition-all duration-300 p-space-lg relative overflow-hidden" data-category="ai cs">
+<div class="flex flex-col gap-space-md">
+<!-- Top Status & Accent Indicator -->
+<div class="flex items-center justify-between">
+<span class="px-space-sm py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-caps text-label-caps uppercase tracking-wider">
+            Computer Vision
+          </span>
+<div class="flex items-center gap-1 font-metric-mono text-body-sm font-bold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+<span class="text-on-surface-variant font-normal text-[12px]">(1.4k)</span>
+</div>
+</div>
+<!-- Title and Description -->
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface group-hover:text-primary transition-colors leading-tight">
+            Computer Vision Fundamentals
+          </h3>
+</div>
+<!-- Instructor Badge -->
+<div class="flex items-center gap-space-sm p-space-xs rounded-full bg-surface-container-low">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Close-up professional portrait of Dr. Linnea Vance, electrical engineering professor, with clear glass frames and dark charcoal modern jacket in an academic office setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA2BEYeE-z8ZiB7ozeMF00IBEEPuZMLqMRJ0_PGtmYE4PFzoqN-9xLzcEyyzypIGdOWrYDPYASEuZP3G0Ns_hiFNTjUh_qrQA6FsenU1_0yrwA5Ej1jbMPB_IVb30tyvcYQp23pgz3zA6YD_qYyLAOY18wJxV7VccVJ3JzMUgqEegwuO4GwThom-EyKp1PHFqsQEzAmjhQID-dDbRfgCClKhc6xJmzP-t5NaWPzuTiJ"/>
+<div class="flex flex-col min-w-0 pr-space-sm">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface truncate">Prof. Linnea Vance</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wide">Vision Lab Director</span>
+</div>
+</div>
+<!-- Syllabus Preview Tags -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">ViT Transformer</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">SLAM</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">NeRF 3D</span>
+</div>
+</div>
+<!-- Footer Action & Specs -->
+<div class="flex flex-col gap-space-md pt-space-lg mt-space-md">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant font-metric-mono">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 8 Weeks
+          </span>
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Intermediate
+          </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="preview-syllabus-btn px-space-sm py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-body-sm font-semibold transition-all text-center" type="button">
+            Syllabus
+          </button>
+<button class="px-space-sm py-2.5 rounded-full bg-primary-container text-on-primary-container hover:opacity-95 font-headline-sm text-body-sm font-semibold transition-all text-center shadow-sm" type="button">
+            Enroll Now
+          </button>
+</div>
+</div>
+</article>
+<!-- Course 2: Probabilistic Graphical Models (Accent Violet) -->
+<article class="course-card group flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-xl transition-all duration-300 p-space-lg relative overflow-hidden" data-category="ai math">
+<div class="flex flex-col gap-space-md">
+<!-- Top Status & Accent Indicator -->
+<div class="flex items-center justify-between">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-caps text-label-caps uppercase tracking-wider">
+            Math &amp; Inference
+          </span>
+<div class="flex items-center gap-1 font-metric-mono text-body-sm font-bold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.8</span>
+<span class="text-on-surface-variant font-normal text-[12px]">(890)</span>
+</div>
+</div>
+<!-- Title and Description -->
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface group-hover:text-secondary transition-colors leading-tight">
+            Probabilistic Graphical Models
+          </h3>
+</div>
+<!-- Instructor Badge -->
+<div class="flex items-center gap-space-sm p-space-xs rounded-full bg-surface-container-low">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait of Dr. Mikhail Ruzik, theoretical statistician and computer science lecturer with a thoughtful expression in a university library with warm wood bookshelves." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA12-S_QWIyBMAy9p9Xt_yil_6NXuIQ3dSBWaQhFge0r7IZTUeXjBRO-N81oFZNt73LsTFCt0dsSBQVdGzhbguStDNpn6fdJXKhVly6TwLEZLxGhM0R9DYQDCxntiDCGUkKXcMc2oFrPKczkV7QY0BV3gdaDQ1X6MIQ9V2PuryItebMMsrfiCNu2Rm1lQ6SnGSB-vdrjFv59gIgQzbB-2VqOwewaD0BW6Rt5av_2_Nv"/>
+<div class="flex flex-col min-w-0 pr-space-sm">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface truncate">Dr. Mikhail Ruzik</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wide">Inference Research Group</span>
+</div>
+</div>
+<!-- Syllabus Preview Tags -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Markov Chains</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Variational Autoencoders</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">MCMC</span>
+</div>
+</div>
+<!-- Footer Action & Specs -->
+<div class="flex flex-col gap-space-md pt-space-lg mt-space-md">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant font-metric-mono">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 10 Weeks
+          </span>
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Advanced
+          </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="preview-syllabus-btn px-space-sm py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-body-sm font-semibold transition-all text-center" type="button">
+            Syllabus
+          </button>
+<button class="px-space-sm py-2.5 rounded-full bg-secondary text-on-secondary hover:opacity-95 font-headline-sm text-body-sm font-semibold transition-all text-center shadow-sm" type="button">
+            Enroll Now
+          </button>
+</div>
+</div>
+</article>
+<!-- Course 3: Distributed Systems & Cloud Architecture (Accent Cyan / Light Cobalt) -->
+<article class="course-card group flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-xl transition-all duration-300 p-space-lg relative overflow-hidden" data-category="cs prog">
+<div class="flex flex-col gap-space-md">
+<!-- Top Status & Accent Indicator -->
+<div class="flex items-center justify-between">
+<span class="px-space-sm py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-caps text-label-caps uppercase tracking-wider">
+            Systems &amp; Cloud
+          </span>
+<div class="flex items-center gap-1 font-metric-mono text-body-sm font-bold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-tertiary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+<span class="text-on-surface-variant font-normal text-[12px]">(2.1k)</span>
+</div>
+</div>
+<!-- Title and Description -->
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface group-hover:text-tertiary transition-colors leading-tight">
+            Distributed Systems &amp; Cloud Architecture
+          </h3>
+</div>
+<!-- Instructor Badge -->
+<div class="flex items-center gap-space-sm p-space-xs rounded-full bg-surface-container-low">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait of Elena Rostova, distributed systems engineer and author, standing before a glass whiteboard mapped with high-throughput cloud cluster diagrams." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVxRSlFWuFTkLDwmikTedOQPzgeZqHV_R57GXgkLFhN5yokTOvOoUNkNHmWOEeRLfjIfKnmb5Yq_ezySQDxT4p6EM7M1y_u9MFXjbjWnNTveeKY5YZn-UIVH6FBZTy5rbNPZATvW93zxRS_BFkK6iodikVZDLgHza3HN_vK60HCKQ2DKtZnYio2ulF89HddpK91K1ZTHiQDu1lduhnVkf0kSw7mKUSw4e8p9BBS-xJ"/>
+<div class="flex flex-col min-w-0 pr-space-sm">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface truncate">Elena Rostova</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wide">Principal Architect</span>
+</div>
+</div>
+<!-- Syllabus Preview Tags -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Raft Protocol</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">gRPC / Protobuf</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Event Sourcing</span>
+</div>
+</div>
+<!-- Footer Action & Specs -->
+<div class="flex flex-col gap-space-md pt-space-lg mt-space-md">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant font-metric-mono">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 6 Weeks
+          </span>
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> Intermediate
+          </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="preview-syllabus-btn px-space-sm py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-body-sm font-semibold transition-all text-center" type="button">
+            Syllabus
+          </button>
+<button class="px-space-sm py-2.5 rounded-full bg-tertiary text-on-tertiary hover:opacity-95 font-headline-sm text-body-sm font-semibold transition-all text-center shadow-sm" type="button">
+            Enroll Now
+          </button>
+</div>
+</div>
+</article>
+<!-- Course 4: Convex Optimization for Machine Learning (Accent Lime / Fresh) -->
+<article class="course-card group flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-xl transition-all duration-300 p-space-lg relative overflow-hidden" data-category="math ai ds">
+<div class="flex flex-col gap-space-md">
+<!-- Top Status & Accent Indicator -->
+<div class="flex items-center justify-between">
+<span class="px-space-sm py-1 rounded-full bg-surface-container-highest text-on-surface font-label-caps text-label-caps uppercase tracking-wider">
+            Applied Math
+          </span>
+<div class="flex items-center gap-1 font-metric-mono text-body-sm font-bold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-on-surface" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.7</span>
+<span class="text-on-surface-variant font-normal text-[12px]">(650)</span>
+</div>
+</div>
+<!-- Title and Description -->
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface group-hover:text-primary transition-colors leading-tight">
+            Convex Optimization for Machine Learning
+          </h3>
+</div>
+<!-- Instructor Badge -->
+<div class="flex items-center gap-space-sm p-space-xs rounded-full bg-surface-container-low">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait of Dr. Kenji Sato, professor of applied mathematics, smiling calmly in a minimalist campus research seminar room with warm daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOb3QuZ8fONn3dMkdOUCxjn-cxrgygsOnKvWbwMsP1Wg66TzlapTMSjrCYVvhjxz0KGQUmxY6OM-3eVEQGJdg19ke6rT7qKmAsyzNoBsgQnz_UIToCFoclwlsGyF4ByZszyx7dXNIg1kOp6PJloQhtj8IoPEBzspNzAgVBUD5s91BfqUR05Fh4mohIt_cprpf0v3xuHIiacXsx-FKAZh03fZHfkE5v9Qmbycy1r2wv"/>
+<div class="flex flex-col min-w-0 pr-space-sm">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface truncate">Dr. Kenji Sato</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wide">Optimization Institute</span>
+</div>
+</div>
+<!-- Syllabus Preview Tags -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">ADMM Solvers</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Duality Theory</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Quasi-Newton</span>
+</div>
+</div>
+<!-- Footer Action & Specs -->
+<div class="flex flex-col gap-space-md pt-space-lg mt-space-md">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant font-metric-mono">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 12 Weeks
+          </span>
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Advanced
+          </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="preview-syllabus-btn px-space-sm py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-body-sm font-semibold transition-all text-center" type="button">
+            Syllabus
+          </button>
+<button class="px-space-sm py-2.5 rounded-full bg-on-surface text-surface-container-lowest hover:opacity-95 font-headline-sm text-body-sm font-semibold transition-all text-center shadow-sm" type="button">
+            Enroll Now
+          </button>
+</div>
+</div>
+</article>
+<!-- Course 5: Full-Stack Modern AI Applications (Accent Tangerine) -->
+<article class="course-card group flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-xl transition-all duration-300 p-space-lg relative overflow-hidden" data-category="prog ai cs">
+<div class="flex flex-col gap-space-md">
+<!-- Top Status & Accent Indicator -->
+<div class="flex items-center justify-between">
+<span class="px-space-sm py-1 rounded-full bg-primary-fixed-dim text-on-primary-fixed-variant font-label-caps text-label-caps uppercase tracking-wider">
+            Full-Stack AI
+          </span>
+<div class="flex items-center gap-1 font-metric-mono text-body-sm font-bold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.9</span>
+<span class="text-on-surface-variant font-normal text-[12px]">(3.4k)</span>
+</div>
+</div>
+<!-- Title and Description -->
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface group-hover:text-primary transition-colors leading-tight">
+            Full-Stack Modern AI Applications
+          </h3>
+</div>
+<!-- Instructor Badge -->
+<div class="flex items-center gap-space-sm p-space-xs rounded-full bg-surface-container-low">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait of Sarah Chen, full stack lead and developer advocate, in a vibrant industrial tech studio with soft directional studio light and monitors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhxCi7zHvgUxmlEEAT8xg2JHMUnsem718kZU3uBHJsRni2ce0SQvc1_7PISjEYcOdujmqrIKYe7GJr1blW7IIvKx9XF0TU6-HemXX-t3DeBJO7FvU4k6-qvGdszKAEocYaATPCiCSPuzeti3m56MT8uqDHdo_2dG3BZ_T6GtYPZumjVSbf79c-HeGZP70iFBC0JW5JX8wrENVLNX6BrjiYkhYNm7hmshH755U487Up"/>
+<div class="flex flex-col min-w-0 pr-space-sm">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface truncate">Sarah Chen</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wide">Lead Platform Engineer</span>
+</div>
+</div>
+<!-- Syllabus Preview Tags -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Vector DBs</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Streaming SSE</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Evaluation Ops</span>
+</div>
+</div>
+<!-- Footer Action & Specs -->
+<div class="flex flex-col gap-space-md pt-space-lg mt-space-md">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant font-metric-mono">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 8 Weeks
+          </span>
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span> Beg - Interm.
+          </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="preview-syllabus-btn px-space-sm py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-body-sm font-semibold transition-all text-center" type="button">
+            Syllabus
+          </button>
+<button class="px-space-sm py-2.5 rounded-full bg-primary text-on-primary hover:opacity-95 font-headline-sm text-body-sm font-semibold transition-all text-center shadow-sm" type="button">
+            Enroll Now
+          </button>
+</div>
+</div>
+</article>
+<!-- Course 6: Quantum Computing Foundations (Accent Cobalt) -->
+<article class="course-card group flex flex-col justify-between rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-xl transition-all duration-300 p-space-lg relative overflow-hidden" data-category="cs math">
+<div class="flex flex-col gap-space-md">
+<!-- Top Status & Accent Indicator -->
+<div class="flex items-center justify-between">
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-caps text-label-caps uppercase tracking-wider">
+            Quantum Physics
+          </span>
+<div class="flex items-center gap-1 font-metric-mono text-body-sm font-bold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-secondary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>4.8</span>
+<span class="text-on-surface-variant font-normal text-[12px]">(420)</span>
+</div>
+</div>
+<!-- Title and Description -->
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-md text-headline-md font-bold text-on-surface group-hover:text-secondary transition-colors leading-tight">
+            Quantum Computing Foundations
+          </h3>
+</div>
+<!-- Instructor Badge -->
+<div class="flex items-center gap-space-sm p-space-xs rounded-full bg-surface-container-low">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Portrait of Prof. Julian Varga, theoretical quantum physicist, in a high-tech university cleanroom facility with sleek glass equipment and cool blue tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBup-MDevD1MFdaNU8lhAtoea2XsMAPqK87NJjerB0ceMhgDlsKrXMbHS2eN5MeeK5dThgXFJVbkv33zShIuminAQ3cqtb1jq_bPhvqi_IZBkenvXMk0zTkjC-Kfdoq4MgXRHVIuH38XP8BglukinQepIbqig51EECVvoFBAbYbfKQ1B3ANf3IE5zVTrZxOzphrrOGuSS-VmC5O1Qxr_6Ff2-PZ-GY5NFsXTok-vDxS"/>
+<div class="flex flex-col min-w-0 pr-space-sm">
+<span class="font-headline-sm text-body-sm font-semibold text-on-surface truncate">Prof. Julian Varga</span>
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wide">Quantum Hardware Fellow</span>
+</div>
+</div>
+<!-- Syllabus Preview Tags -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Qiskit Labs</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Shor Algorithm</span>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-caps text-[11px] font-semibold">Error Correction</span>
+</div>
+</div>
+<!-- Footer Action & Specs -->
+<div class="flex flex-col gap-space-md pt-space-lg mt-space-md">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant font-metric-mono">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span> 6 Weeks
+          </span>
+<span class="flex items-center gap-1 font-semibold text-on-surface">
+<span class="w-2 h-2 rounded-full bg-secondary"></span> Advanced
+          </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs">
+<button class="preview-syllabus-btn px-space-sm py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface font-headline-sm text-body-sm font-semibold transition-all text-center" type="button">
+            Syllabus
+          </button>
+<button class="px-space-sm py-2.5 rounded-full bg-secondary-container text-on-secondary-container hover:opacity-95 font-headline-sm text-body-sm font-semibold transition-all text-center shadow-sm" type="button">
+            Enroll Now
+          </button>
+</div>
+</div>
+</article>
+</section>
+<!-- Interactive Syllabus Preview Flyout Modal (Hidden by Default) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm hidden flex items-center justify-center p-space-md" id="syllabusModal">
+<div class="bg-surface-container-lowest rounded-xl max-w-xl w-full p-space-xl shadow-2xl relative flex flex-col gap-space-md animate-in fade-in zoom-in-95 duration-200">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant">Syllabus Overview</span>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition-all" id="closeModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-lg text-headline-lg font-bold text-on-surface leading-tight" id="modalCourseTitle">Course Syllabus Preview</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Structured module breakdown, weekly problem sets, and terminal laboratory projects.</p>
+</div>
+<div class="flex flex-col gap-space-sm my-space-xs font-body-sm">
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<span class="font-metric-mono font-bold text-primary mt-0.5">W1-2</span>
+<div>
+<span class="font-semibold text-on-surface block">Foundations &amp; Mathematical Preliminaries</span>
+<span class="text-on-surface-variant text-[12px]">Tensor calculus, probability measures, and core notation review.</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<span class="font-metric-mono font-bold text-secondary mt-0.5">W3-5</span>
+<div>
+<span class="font-semibold text-on-surface block">Algorithmic Implementations</span>
+<span class="text-on-surface-variant text-[12px]">Gradient propagation, loss landscape dynamics, and PyTorch benchmarking.</span>
+</div>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-start gap-space-sm">
+<span class="font-metric-mono font-bold text-tertiary mt-0.5">W6-8</span>
+<div>
+<span class="font-semibold text-on-surface block">Capstone Cap &amp; Empirical Research Defense</span>
+<span class="text-on-surface-variant text-[12px]">Peer-reviewed code delivery and live laboratory bench tests.</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-space-md py-2 rounded-full bg-surface-container text-on-surface font-headline-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all" id="downloadPdfBtn" type="button">
+          Export Full Outline
+        </button>
+<button class="px-space-lg py-2 rounded-full bg-primary-container text-on-primary-container font-headline-sm text-body-sm font-semibold hover:opacity-90 transition-all shadow-sm" id="confirmEnrollModal" type="button">
+          Proceed to Registration
+        </button>
+</div>
+</div>
+</div>
+<!-- Client-side Interactive Filter & Modal Controller Script -->
+<script>
+    (function initCourseExplorer() {
+      const searchInput = document.getElementById('courseSearchInput');
+      const filterBtns = document.querySelectorAll('.category-filter-btn');
+      const courseCards = document.querySelectorAll('.course-card');
+      const modal = document.getElementById('syllabusModal');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const previewBtns = document.querySelectorAll('.preview-syllabus-btn');
+      const modalTitle = document.getElementById('modalCourseTitle');
+      const viewGridBtn = document.getElementById('viewGridBtn');
+      const gridContainer = document.getElementById('courseGrid');
+
+      let currentCategory = 'all';
+
+      // Category filter clicks
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => {
+            b.classList.remove('bg-on-surface', 'text-surface-container-lowest', 'font-bold', 'shadow-sm');
+            b.classList.add('bg-surface-container-high', 'text-on-surface-variant');
+          });
+          btn.classList.remove('bg-surface-container-high', 'text-on-surface-variant');
+          btn.classList.add('bg-on-surface', 'text-surface-container-lowest', 'font-bold', 'shadow-sm');
+
+          currentCategory = btn.getAttribute('data-category');
+          applyFilters();
+        });
+      });
+
+      // Search typing
+      if (searchInput) {
+        searchInput.addEventListener('input', () => {
+          applyFilters();
+        });
+      }
+
+      function applyFilters() {
+        const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+
+        courseCards.forEach(card => {
+          const cardCategories = card.getAttribute('data-category') || '';
+          const cardText = card.innerText.toLowerCase();
+
+          const matchesCategory = currentCategory === 'all' || cardCategories.includes(currentCategory);
+          const matchesSearch = query === '' || cardText.includes(query);
+
+          if (matchesCategory && matchesSearch) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      }
+
+      // Modal handling
+      previewBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const card = e.target.closest('.course-card');
+          const title = card ? card.querySelector('h3').innerText : 'Selected Course';
+          if (modalTitle) modalTitle.innerText = title;
+          if (modal) modal.classList.remove('hidden');
+        });
+      });
+
+      if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', () => {
+          if (modal) modal.classList.add('hidden');
+        });
+      }
+
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+          }
+        });
+      }
+
+      // Grid Layout Density Toggle micro-interaction
+      let isDense = false;
+      if (viewGridBtn && gridContainer) {
+        viewGridBtn.addEventListener('click', () => {
+          isDense = !isDense;
+          if (isDense) {
+            gridContainer.classList.remove('lg:grid-cols-3');
+            gridContainer.classList.add('lg:grid-cols-2');
+            viewGridBtn.classList.add('bg-on-surface', 'text-surface-container-lowest');
+          } else {
+            gridContainer.classList.remove('lg:grid-cols-2');
+            gridContainer.classList.add('lg:grid-cols-3');
+            viewGridBtn.classList.remove('bg-on-surface', 'text-surface-container-lowest');
+          }
+        });
+      }
+    })();
+  </script>
+</div></div></main></div></body></html>

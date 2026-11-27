@@ -1,0 +1,25 @@
+CELTM V2 - Login setup
+
+Local app: http://localhost:5173
+Institution: SRMIST
+
+Institution administrator email: zs4951@srmist.edu.in
+Role: Reserved institution administrator
+Password: Choose during signup; no password is assigned in this file.
+
+Fresh student test email: zian.surani@gmail.com
+The previous Auth account, empty profile and reservation were removed as requested.
+Register again with your own password and choose SRMIST during signup.
+No old password is retained or available from the application.
+
+Both accounts use Create account on the Student login tab for initial signup.
+Select the institution once, verify the email, then sign in normally.
+The administrator's verified email claims the reserved admin role.
+Other new registrations get the student role; staff roles cannot be self-selected.
+
+First student login opens the blurred dashboard and evidence-unlock popup.
+Add evidence and a career goal to unlock your saved portal.
+Returning users keep their institution, goal, evidence and progress.
+
+If email does not arrive, SMTP/Auth configuration needs checking.
+See docs/PERSONAL_TEST_RUN.md for the full test flow and SMTP requirements.

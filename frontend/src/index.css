@@ -1,0 +1,821 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: var(--color-primary);
+  --color-primary-container: var(--color-primary-container);
+  --color-on-primary: var(--color-on-primary);
+  --color-on-primary-container: var(--color-on-primary-container);
+  --color-primary-fixed: var(--color-primary-fixed);
+  --color-on-primary-fixed: var(--color-on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--color-on-primary-fixed-variant);
+
+  --color-secondary: var(--color-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-on-secondary: var(--color-on-secondary);
+  --color-on-secondary-container: var(--color-on-secondary-container);
+  --color-secondary-fixed: var(--color-secondary-fixed);
+  --color-on-secondary-fixed: var(--color-on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--color-on-secondary-fixed-variant);
+
+  --color-tertiary: var(--color-tertiary);
+  --color-tertiary-container: var(--color-tertiary-container);
+  --color-on-tertiary: var(--color-on-tertiary);
+  --color-on-tertiary-container: var(--color-on-tertiary-container);
+  --color-tertiary-fixed: var(--color-tertiary-fixed);
+  --color-on-tertiary-fixed: var(--color-on-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--color-on-tertiary-fixed-variant);
+
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-dim: var(--color-surface-dim);
+  --color-surface-bright: var(--color-surface-bright);
+  --color-surface-variant: var(--color-surface-variant);
+  --color-surface-tint: var(--color-surface-tint);
+
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+  --color-surface-container-highest: var(--color-surface-container-highest);
+
+  --color-on-surface: var(--color-on-surface);
+  --color-on-surface-variant: var(--color-on-surface-variant);
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
+
+  --color-inverse-surface: var(--color-inverse-surface);
+  --color-inverse-on-surface: var(--color-inverse-on-surface);
+
+  --color-google-blue: #4285F4;
+  --color-google-red: #EA4335;
+  --color-google-yellow: #FBBC05;
+  --color-google-green: #34A853;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-headline: 'Inter Tight', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'DM Mono', monospace;
+
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2.5rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-gutter-sm: 1rem;
+  --spacing-margin-sm: 1rem;
+  --spacing-margin: 2rem;
+}
+
+:root {
+  --color-primary: #7c3aed;
+  --color-primary-container: #ede0ff;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #3f008e;
+  --color-primary-fixed: #ede0ff;
+  --color-on-primary-fixed: #2e006a;
+  --color-on-primary-fixed-variant: #6b21a8;
+
+  --color-secondary: #0284c7;
+  --color-secondary-container: #e0f2fe;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #0369a1;
+  --color-secondary-fixed: #e0f2fe;
+  --color-on-secondary-fixed: #082f49;
+  --color-on-secondary-fixed-variant: #0369a1;
+
+  --color-tertiary: #f43f5e;
+  --color-tertiary-container: #ffe4e6;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #881337;
+  --color-tertiary-fixed: #ffe4e6;
+  --color-on-tertiary-fixed: #4c0519;
+  --color-on-tertiary-fixed-variant: #be123c;
+
+  --color-background: #f8f9fc;
+  --color-surface: #ffffff;
+  --color-surface-dim: #f1f3f9;
+  --color-surface-bright: #ffffff;
+  --color-surface-variant: #e2e8f0;
+  --color-surface-tint: #7c3aed;
+
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f1f3f9;
+  --color-surface-container: #e8ecf4;
+  --color-surface-container-high: #dfe3ee;
+  --color-surface-container-highest: #d2d7e4;
+
+  --color-on-surface: #0f172a;
+  --color-on-surface-variant: #64748b;
+  --color-outline: #cbd5e1;
+  --color-outline-variant: #e2e8f0;
+
+  --color-inverse-surface: #1e1b2e;
+  --color-inverse-on-surface: #f8f9fc;
+
+  --card-border: rgba(15, 23, 42, 0.08);
+  --card-highlight: inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+  --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+}
+
+/* Dark Mode - True Complete Black (#000000) & Sculpted 3D Dimensional Geometry */
+.dark {
+  --color-primary: #adc6ff;
+  --color-primary-container: #7c3aed;
+  --color-on-primary: #002e69;
+  --color-on-primary-container: #ffffff;
+  --color-primary-fixed: #241442;
+  --color-on-primary-fixed: #ede0ff;
+  --color-on-primary-fixed-variant: #d8b4fe;
+
+  --color-secondary: #c084fc;
+  --color-secondary-container: #474746;
+  --color-on-secondary: #1c1b1b;
+  --color-on-secondary-container: #ffffff;
+  --color-secondary-fixed: #0c2840;
+  --color-on-secondary-fixed: #e0f2fe;
+  --color-on-secondary-fixed-variant: #7dd3fc;
+
+  --color-tertiary: #dcb8ff;
+  --color-tertiary-container: #b56eff;
+  --color-on-tertiary: #480081;
+  --color-on-tertiary-container: #ffffff;
+  --color-tertiary-fixed: #3b0d19;
+  --color-on-tertiary-fixed: #ffe4e6;
+  --color-on-tertiary-fixed-variant: #fda4af;
+
+  --color-background: #000000;
+  --color-surface: #0a0a0a;
+  --color-surface-dim: #050505;
+  --color-surface-bright: #323238;
+  --color-surface-variant: #25252b;
+  --color-surface-tint: #adc6ff;
+
+  --color-surface-container-lowest: #0a0a0a;
+  --color-surface-container-low: #111113;
+  --color-surface-container: #161619;
+  --color-surface-container-high: #202024;
+  --color-surface-container-highest: #2a2a30;
+
+  --color-on-surface: #e5e2e1;
+  --color-on-surface-variant: #9ca3af;
+  --color-outline: #383838;
+  --color-outline-variant: #1f1f1f;
+
+  --color-inverse-surface: #201f26;
+  --color-inverse-on-surface: #f3f4f6;
+
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-highlight: inset 1px 1px 2px rgba(255, 255, 255, 0.05);
+  --card-shadow: 8px 8px 24px #000000, -2px -2px 8px rgba(255, 255, 255, 0.02);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-outline-variant);
+  }
+  html.dark, html.dark body {
+    background-color: #000000 !important;
+    color: #e5e2e1 !important;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+/* 3D Sculpted Clay & Tactile Bento Card Styles (matching Data Science Project) */
+.clay-surface,
+.clay-card,
+.sculpted-card {
+  position: relative;
+  border-radius: 2rem;
+  background-color: var(--color-surface-container-low);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-highlight), var(--card-shadow);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.dark .clay-card,
+.dark .clay-surface,
+.dark .sculpted-card {
+  background: linear-gradient(145deg, #18181b, #09090b) !important;
+  box-shadow: 8px 8px 24px #000000, -2px -2px 10px rgba(255, 255, 255, 0.03), inset 1px 1px 2px rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 2rem !important;
+}
+
+/* Dark mode bento modules automatic 3D depth across all containers */
+.dark div[class*="bg-surface-container"],
+.dark section[class*="bg-surface-container"],
+.dark article[class*="bg-surface-container"],
+.dark aside[class*="bg-surface-container"] {
+  background: linear-gradient(145deg, #161619, #09090b);
+  box-shadow: 8px 8px 24px #000000, -2px -2px 8px rgba(255, 255, 255, 0.02), inset 1px 1px 2px rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Material Icons Helper */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Typography tokens - calibrated for clean SaaS hierarchy without oversized clutter */
+.font-display-hero {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 2.125rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.font-headline-xl {
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.font-headline-lg {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.font-headline-md {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.font-headline-sm {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Base headline & display family utilities */
+.font-headline {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.font-label-lg {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.font-label-md {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+.font-label-sm {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Uppercase Micro-Label Tokens */
+.font-label-caps {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.text-label-caps {
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.06em;
+}
+
+/* Monospace Metric & Number Tokens */
+.font-metric-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.text-metric-mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-body-lg {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.font-body-md {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+.font-body-sm {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+/* Text scale utilities matching typography tokens */
+.text-headline-xl {
+  font-size: 1.625rem;
+  line-height: 2rem;
+}
+
+.text-headline-lg {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+}
+
+.text-headline-md {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+}
+
+.text-headline-sm {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+}
+
+.text-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.text-body-md {
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+}
+
+.text-body-sm {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-container-highest);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-outline);
+}
+
+/* Smooth Tab Page Transition Animation */
+@keyframes tabFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-tab-fade {
+  animation: tabFadeIn 0.2s ease-out;
+}
+
+/* Google Brand Colors & Landing page utilities */
+.bg-google-blue { background-color: #4285F4 !important; }
+.text-google-blue { color: #4285F4 !important; }
+.border-google-blue { border-color: #4285F4 !important; }
+
+.bg-google-red { background-color: #EA4335 !important; }
+.text-google-red { color: #EA4335 !important; }
+.border-google-red { border-color: #EA4335 !important; }
+
+.bg-google-yellow { background-color: #FBBC05 !important; }
+.text-google-yellow { color: #FBBC05 !important; }
+.border-google-yellow { border-color: #FBBC05 !important; }
+
+.bg-google-green { background-color: #34A853 !important; }
+.text-google-green { color: #34A853 !important; }
+.border-google-green { border-color: #34A853 !important; }
+
+.landing-editorial {
+  font-family: 'Manrope', var(--font-display), system-ui, sans-serif;
+}
+
+/* Landing Page Universal Font Enforcement:
+   Every text on landing page is Manrope (the hero headline font),
+   except the moving text marquee animation. Applies on the landing page only.
+*/
+.landing-page-root,
+.landing-page-root *:not(.moving-text-animation):not(.moving-text-animation *):not(.material-symbols-outlined) {
+  font-family: 'Manrope', var(--font-display), system-ui, -apple-system, sans-serif !important;
+}
+
+.moving-text-animation {
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif !important;
+}
+
+/* Login Page Universal Font Enforcement: Preserves login's Manrope & Plus Jakarta layout */
+.login-page-root,
+.login-page-root *:not(.material-symbols-outlined) {
+  font-family: 'Manrope', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+}
+
+.auth-input {
+  width: 100%;
+  border-radius: 1.25rem;
+  border: 1px solid rgb(226 232 240);
+  background: white;
+  padding: 1rem 1.25rem;
+  font-size: 0.95rem;
+  color: rgb(15 23 42);
+  outline: none;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.auth-input:focus {
+  border-color: rgb(37 99 235 / 0.55);
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 0.1);
+}
+
+/* Universal Lightweight Click & Tactile Micro-Interactions */
+button:not([disabled]),
+[role="button"]:not([aria-disabled="true"]),
+.btn-interactive,
+.clickable-card {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), 
+              filter 0.16s ease, 
+              background-color 0.18s ease, 
+              box-shadow 0.18s ease, 
+              border-color 0.18s ease;
+}
+
+button:not([disabled]):active,
+[role="button"]:not([aria-disabled="true"]):active,
+.btn-interactive:active {
+  transform: scale(0.978) translateY(0.5px);
+}
+
+/* Subtle Card Press for Bento and Capability Tiles */
+.clickable-card {
+  cursor: pointer;
+}
+.clickable-card:active {
+  transform: scale(0.99) translateY(0.5px);
+}
+
+/* Any interactive element styled with cursor-pointer that isn't a text input or form control */
+.cursor-pointer:not(input):not(textarea):not(select):not(label):not(body):not(html) {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), 
+              filter 0.16s ease, 
+              box-shadow 0.18s ease, 
+              border-color 0.18s ease;
+}
+
+.cursor-pointer:not(input):not(textarea):not(select):not(label):not(body):not(html):active {
+  transform: scale(0.985) translateY(0.5px);
+}
+
+/* Smooth Accordion Content Transition */
+.accordion-content {
+  overflow: hidden;
+  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+}
+
+/* Force landing page bottom CTA & footer to stay light and white/cream regardless of dark mode */
+.landing-page-root,
+.landing-page-root main,
+html.dark .landing-page-root,
+.dark .landing-page-root,
+html.dark .landing-page-root main,
+.dark .landing-page-root main {
+  background-color: #fbf6f0 !important;
+  color: #020617 !important;
+}
+
+.landing-page-root footer,
+.landing-page-root .landing-cta-section,
+html.dark .landing-page-root footer,
+.dark .landing-page-root footer,
+html.dark .landing-page-root .landing-cta-section,
+.dark .landing-page-root .landing-cta-section {
+  background-color: #fffdf9 !important;
+  background: #fffdf9 !important;
+  color: #0f172a !important;
+}
+.landing-page-root footer * {
+  color: #334155;
+}
+.landing-page-root footer .text-slate-900,
+.landing-page-root footer h1,
+.landing-page-root footer h2,
+.landing-page-root footer h3 {
+  color: #0f172a !important;
+}
+
+/* ==========================================================================
+   Animated Avatars (Living Character Animation & Glowing Radial Rings)
+   ========================================================================== */
+@keyframes avatarFloatBreathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-5px) scale(1.018);
+  }
+}
+
+@keyframes avatarAuraPulse {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.4), 0 0 36px rgba(99, 102, 241, 0.2);
+    border-color: rgba(168, 85, 247, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(139, 92, 246, 0.75), 0 0 60px rgba(99, 102, 241, 0.45);
+    border-color: rgba(216, 180, 254, 0.9);
+  }
+}
+
+@keyframes avatarGlowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.avatar-animated {
+  animation: avatarFloatBreathe 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.avatar-aura-glow {
+  animation: avatarAuraPulse 3.5s ease-in-out infinite;
+}
+
+.avatar-spin-ring {
+  animation: avatarGlowSpin 14s linear infinite;
+}
+
+.avatar-hover-tilt {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+}
+.avatar-hover-tilt:hover {
+  transform: translateY(-4px) scale(1.04);
+}
+
+/* ==========================================================================
+   Liquid Glass Navbar (Floating Glassmorphism Pill Sidebar)
+   ========================================================================== */
+.liquid-glass-sidebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(248, 250, 255, 0.55) 50%, rgba(255, 255, 255, 0.68) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 
+    0 12px 36px -4px rgba(99, 102, 241, 0.08),
+    0 4px 16px -2px rgba(15, 23, 42, 0.04),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.dark .liquid-glass-sidebar {
+  background: linear-gradient(180deg, rgba(18, 18, 34, 0.72) 0%, rgba(12, 12, 24, 0.62) 50%, rgba(10, 10, 20, 0.75) 100%);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 
+    0 16px 40px 0 rgba(0, 0, 0, 0.55),
+    0 0 28px -4px rgba(139, 92, 246, 0.25),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Specular highlight on top curve of the glass pill */
+.liquid-glass-sidebar::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.dark .liquid-glass-sidebar::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+}
+
+/* Active Icon Tile - Glowing Glass Rounded Square */
+.liquid-glass-active-tile {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.28) 0%, rgba(139, 92, 246, 0.38) 50%, rgba(168, 85, 247, 0.32) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  box-shadow: 
+    0 0 18px rgba(139, 92, 246, 0.38),
+    0 2px 8px rgba(99, 102, 241, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+.dark .liquid-glass-active-tile {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.38) 0%, rgba(139, 92, 246, 0.52) 50%, rgba(168, 85, 247, 0.42) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  box-shadow: 
+    0 0 24px rgba(139, 92, 246, 0.55),
+    0 0 10px rgba(99, 102, 241, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+/* Inactive Icon Button on Hover */
+.liquid-glass-icon-btn {
+  transition: transform 220ms ease-out, filter 220ms ease-out, background-color 220ms ease-out;
+}
+
+.liquid-glass-icon-btn:hover .liquid-glass-icon {
+  transform: scale(1.18) translateY(-2px);
+  filter: drop-shadow(0 2px 8px rgba(139, 92, 246, 0.45));
+}
+
+.liquid-glass-icon {
+  transition: transform 220ms ease-out, filter 220ms ease-out;
+  will-change: transform, filter;
+}
+
+/* Floating Label Beside Icon - Frosted Liquid Glass Capsule Pill (matching reference) */
+.liquid-glass-floating-label,
+.liquid-glass-floating-pill {
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.group:hover .liquid-glass-floating-label,
+.group:hover .liquid-glass-floating-pill {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.liquid-glass-pill-container {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 
+    0 8px 24px -2px rgba(15, 23, 42, 0.12),
+    0 2px 8px -1px rgba(99, 102, 241, 0.15),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark .liquid-glass-pill-container {
+  background: rgba(18, 18, 30, 0.94);
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 
+    0 12px 32px 0 rgba(0, 0, 0, 0.65),
+    0 0 20px -2px rgba(139, 92, 246, 0.4),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* ==========================================================================
+   Inset, Non-Bleeding Scrollbars for Modals, Popups & Dialogs
+   Keeps scrollbars strictly inside the card shape without bleeding out or cutting borders
+   ========================================================================== */
+
+.celtm-modal-portal,
+[role="dialog"] {
+  scrollbar-gutter: stable;
+}
+
+/* WebKit (Chrome, Edge, Safari) scrollbar styling */
+.celtm-modal-portal ::-webkit-scrollbar,
+[role="dialog"] ::-webkit-scrollbar,
+.modal-inset-scroll::-webkit-scrollbar,
+.popup-inset-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.celtm-modal-portal ::-webkit-scrollbar-track,
+[role="dialog"] ::-webkit-scrollbar-track,
+.modal-inset-scroll::-webkit-scrollbar-track,
+.popup-inset-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 24px; /* Inset from curved top and bottom corners */
+}
+
+.celtm-modal-portal ::-webkit-scrollbar-thumb,
+[role="dialog"] ::-webkit-scrollbar-thumb,
+.modal-inset-scroll::-webkit-scrollbar-thumb,
+.popup-inset-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.45);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  transition: background-color 180ms ease-out;
+}
+
+.celtm-modal-portal ::-webkit-scrollbar-thumb:hover,
+[role="dialog"] ::-webkit-scrollbar-thumb:hover,
+.modal-inset-scroll::-webkit-scrollbar-thumb:hover,
+.popup-inset-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(139, 92, 246, 0.75);
+}
+
+.dark .celtm-modal-portal ::-webkit-scrollbar-thumb,
+.dark [role="dialog"] ::-webkit-scrollbar-thumb,
+.dark .modal-inset-scroll::-webkit-scrollbar-thumb,
+.dark .popup-inset-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.22);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.dark .celtm-modal-portal ::-webkit-scrollbar-thumb:hover,
+.dark [role="dialog"] ::-webkit-scrollbar-thumb:hover,
+.dark .modal-inset-scroll::-webkit-scrollbar-thumb:hover,
+.dark .popup-inset-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(168, 85, 247, 0.65);
+}
+
+/* Firefox scrollbar styling */
+.celtm-modal-portal *,
+[role="dialog"] *,
+.modal-inset-scroll,
+.popup-inset-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+.dark .celtm-modal-portal *,
+.dark [role="dialog"] *,
+.dark .modal-inset-scroll,
+.dark .popup-inset-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+
+
+
+
