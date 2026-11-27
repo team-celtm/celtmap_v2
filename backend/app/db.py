@@ -8,11 +8,11 @@ def configure_connection(conn):
     conn.execute("SET search_path TO celtm, public; SET statement_timeout = '15s'")
     conn.commit()
 
-DB_POOL_MIN_SIZE = int(os.getenv("DB_POOL_MIN_SIZE", "2"))
-DB_POOL_MAX_SIZE = int(os.getenv("DB_POOL_MAX_SIZE", "20"))
+DB_POOL_MIN_SIZE = int(os.getenv("DB_POOL_MIN_SIZE", "1" if os.getenv("VERCEL") else "2"))
+DB_POOL_MAX_SIZE = int(os.getenv("DB_POOL_MAX_SIZE", "4" if os.getenv("VERCEL") else "20"))
 
 pool = ConnectionPool(
-    DATABASE_URL,
+    DATABASE_URL or "postgresql://localhost/dummy",
     min_size=DB_POOL_MIN_SIZE,
     max_size=DB_POOL_MAX_SIZE,
     open=False,

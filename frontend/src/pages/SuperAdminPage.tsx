@@ -1453,6 +1453,693 @@ COMMIT;`;
               </section>
             )}
 
+            {/* 5. SOVEREIGN QUESTION BANK & INGESTION NODE */}
+            <section className="p-6 sm:p-8 rounded-[2rem] bg-surface-container-lowest dark:bg-[#121215] border border-outline-variant/30 dark:border-white/10 shadow-sm space-y-6">
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant/20">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-purple-600 dark:text-purple-400 text-[26px]">
+                      account_tree
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-bold font-headline text-on-surface">
+                      Sovereign Question Bank & Ingestion Node
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-on-surface-variant max-w-3xl">
+                    Feed sovereign benchmark questions directly into the database. Short Answer and Long Answer questions automatically feed into <strong className="text-purple-600 dark:text-purple-400">Oral Defense</strong> (verbal) and <strong className="text-purple-600 dark:text-purple-400">CELTM Write</strong> (written) assessments, while Multiple Choice (MCQ) feeds the CBT objective exam engine.
+                  </p>
+                </div>
+
+                {/* Sub-tab Switcher */}
+                <div className="flex items-center gap-1.5 p-1 bg-surface-container rounded-2xl shrink-0 self-start sm:self-auto border border-outline-variant/20">
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('push')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'push'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add_task</span>
+                    <span>Push 1 Question</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('sql')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'sql'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">terminal</span>
+                    <span>PostgreSQL Format & SQL</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('catalog')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'catalog'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">database</span>
+                    <span>Sovereign Catalog ({workspace.questions?.length || 0})</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* TAB 1: PUSH 1 QUESTION EACH (INTERACTIVE AUTHORING FORM) */}
+              {qSectionTab === 'push' && (
+                <div className="space-y-6">
+                  {qSuccessMessage && (
+                    <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                      <span>{qSuccessMessage}</span>
+                    </div>
+                  )}
+
+                  {/* Mode / Capability Notice Banner */}
+                  <div className={`p-4 rounded-2xl border flex items-start gap-3 transition-colors ${
+                    qScoringMode === 'options'
+                      ? 'bg-blue-500/10 border-blue-500/30 text-blue-900 dark:text-blue-200'
+                      : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                  }`}>
+                    <span className="material-symbols-outlined text-[22px] shrink-0 mt-0.5">
+                      {qScoringMode === 'options' ? 'info' : 'verified'}
+                    </span>
+                    <div className="text-xs space-y-1">
+                      <div className="font-bold font-mono uppercase tracking-wider">
+                        {qScoringMode === 'options'
+                          ? 'Assessment Destination: CBT Objective Benchmark Exam Engine'
+                          : 'Assessment Destination: Oral Defense (Verbal) + CELTM Write (Written) + CBT'}
+                      </div>
+                      <p className="leading-relaxed opacity-90">
+                        {qScoringMode === 'options'
+                          ? 'Multiple Choice (MCQ) questions are fed into the foundational CBT benchmark exam engine with automated option-checking. They are strictly excluded from Oral Defense & CELTM Write.'
+                          : 'Short Answer and Long Answer questions automatically feed into both the CBT engine AND the Oral Defense & CELTM Write scenario repositories with architectural invariants and rubric criteria.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-5">
+                    {/* Row 1: Question Type & Scoring Mode */}
+                    <div className="flex flex-col gap-2">
+                      <label className="font-bold text-xs text-on-surface flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-purple-600 text-[16px]">tune</span>
+                        <span>Question Modality & Ingestion Type</span>
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { id: 'Multiple Choice (MCQ)', label: 'MCQ (CBT Only)', icon: 'check_box', mode: 'options' },
+                          { id: 'Short Answer (Deterministic)', label: 'Short Answer (Oral / Written / CBT)', icon: 'short_text', mode: 'deterministic' },
+                          { id: 'Long Answer (Rubric)', label: 'Long Answer (Oral / Written / CBT)', icon: 'subject', mode: 'rubric' },
+                        ].map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => handleQTypeChange(t.id)}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+                              qType === t.id
+                                ? 'bg-purple-600 text-white shadow-xs'
+                                : 'bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-on-surface'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[16px]">{t.icon}</span>
+                            <span>{t.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Row 2: Subject/Dimension, Difficulty, Target Career */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* Subject / Capability Dimension */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface flex items-center gap-1">
+                          <span className="material-symbols-outlined text-purple-600 text-[14px]">school</span>
+                          <span>Subject / Capability Dimension</span>
+                        </label>
+                        <input
+                          type="text"
+                          list="sovereign-dim-suggestions"
+                          value={qDimension}
+                          onChange={(e) => setQDimension(e.target.value)}
+                          placeholder="e.g. Operating Systems, sys, ai, dat, fra..."
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium"
+                        />
+                        <datalist id="sovereign-dim-suggestions">
+                          <option value="Operating Systems">Operating Systems</option>
+                          <option value="Computer Networks">Computer Networks</option>
+                          <option value="Distributed Systems">Distributed Systems</option>
+                          <option value="Database Engineering">Database Engineering</option>
+                          <option value="Cloud Architecture">Cloud Architecture</option>
+                          <option value="sys">sys · Systems & Engineering Craft</option>
+                          <option value="ai">ai · Applied AI & ML</option>
+                          <option value="dat">dat · Data Systems & Algorithms</option>
+                          <option value="fra">fra · Architecture & Frameworks</option>
+                          <option value="com">com · Communication & Synthesis</option>
+                          <option value="del">del · Delivery & Resilience</option>
+                        </datalist>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {['sys', 'ai', 'dat', 'fra', 'Operating Systems', 'Distributed Systems'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setQDimension(preset)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-all ${
+                                qDimension === preset
+                                  ? 'bg-purple-600 text-white font-bold'
+                                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Target Difficulty */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface">Target Difficulty</label>
+                        <select
+                          value={qDifficulty}
+                          onChange={(e) => setQDifficulty(e.target.value as typeof qDifficulty)}
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                        >
+                          <option value="Easy">Easy (Foundational Invariant)</option>
+                          <option value="Medium">Medium (Application & Scale)</option>
+                          <option value="Hard">Hard (Failure Modes & Architecture)</option>
+                        </select>
+                      </div>
+
+                      {/* Target Career / Track */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface">Target Career / Track</label>
+                        <input
+                          type="text"
+                          value={qTargetCareer}
+                          onChange={(e) => setQTargetCareer(e.target.value)}
+                          placeholder="Global / All Specializations"
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium"
+                        />
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {['Global / All Specializations', 'ai-systems-architect', 'backend-systems-engineer', 'fullstack-engineer'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setQTargetCareer(preset)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono truncate max-w-[160px] cursor-pointer transition-all ${
+                                qTargetCareer === preset
+                                  ? 'bg-purple-600 text-white font-bold'
+                                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Row 3: Question Stem / Prompt */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-bold text-xs text-on-surface">Question Stem / Technical Prompt</label>
+                      <textarea
+                        rows={3}
+                        placeholder="e.g. In an event-driven architecture, what prevents dual-write anomalies between Postgres and Kafka during unexpected process crash?"
+                        value={qStem}
+                        onChange={(e) => setQStem(e.target.value)}
+                        className="p-3 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium leading-relaxed"
+                      />
+                    </div>
+
+                    {/* Row 4: Answer Content Based on Modality */}
+                    {qScoringMode === 'options' && (
+                      <div className="space-y-2 pt-1">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-xs text-on-surface">
+                            Options & Radio Selection for Correct Choice
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setQOptions(['True', 'False', '', ''])}
+                              className="text-[10px] text-purple-600 hover:underline font-mono"
+                            >
+                              Fill True/False
+                            </button>
+                            <span className="text-[10px] text-on-surface-variant font-mono">
+                              Click radio button for correct answer
+                            </span>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {qOptions.map((opt, idx) => (
+                            <div
+                              key={idx}
+                              className={`p-2.5 rounded-xl border flex items-center gap-2 transition-all ${
+                                qCorrectIndex === idx
+                                  ? 'border-emerald-500 bg-emerald-500/10'
+                                  : 'border-outline-variant/30 bg-surface-container'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="saCorrectChoice"
+                                checked={qCorrectIndex === idx}
+                                onChange={() => setQCorrectIndex(idx)}
+                                className="cursor-pointer accent-emerald-600"
+                                id={`sa-opt-${idx}`}
+                              />
+                              <label htmlFor={`sa-opt-${idx}`} className="font-mono font-bold text-xs cursor-pointer">
+                                {String.fromCharCode(65 + idx)}.
+                              </label>
+                              <input
+                                type="text"
+                                placeholder={`Option ${String.fromCharCode(65 + idx)} text`}
+                                value={opt}
+                                onChange={(e) => {
+                                  const next = [...qOptions];
+                                  next[idx] = e.target.value;
+                                  setQOptions(next);
+                                }}
+                                className="flex-1 bg-transparent border-0 text-on-surface text-xs focus:outline-none font-medium"
+                              />
+                              {qCorrectIndex === idx && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-bold">
+                                  CORRECT
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {qScoringMode === 'deterministic' && (
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-xs text-on-surface">
+                            Deterministic Correct Answer Key (Short Answer)
+                          </label>
+                          <span className="text-[10px] text-on-surface-variant font-mono">
+                            Separate acceptable aliases with |
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="e.g. Transactional Outbox|Outbox Pattern|CDC Outbox"
+                          value={qShortAnswer}
+                          onChange={(e) => setQShortAnswer(e.target.value)}
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface font-mono text-xs focus:outline-none focus:border-purple-600"
+                        />
+                        <span className="text-[10px] text-on-surface-variant">
+                          In Oral Defense and CELTM Write sessions, this key supplies the ground-truth technical invariant for evaluation.
+                        </span>
+                      </div>
+                    )}
+
+                    {qScoringMode === 'rubric' && (
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <label className="font-bold text-xs text-on-surface">
+                          Model Answer & Evaluation Rubric Criteria (Long Answer)
+                        </label>
+                        <textarea
+                          rows={3}
+                          placeholder="e.g. Must detail outbox table write within DB transaction, CDC/Debezium log polling, at-least-once message delivery, and consumer idempotency."
+                          value={qLongAnswer}
+                          onChange={(e) => setQLongAnswer(e.target.value)}
+                          className="p-3 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium leading-relaxed"
+                        />
+                        <span className="text-[10px] text-on-surface-variant">
+                          Synthesized into oral defense rubrics and automated grading invariants across both verbal defense and written engineering sheets.
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Pedagogical Explanation */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-bold text-xs text-on-surface">
+                        Pedagogical Explanation & Academic Rationale (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. The Transactional Outbox pattern guarantees atomicity between database mutations and outbox message publishing without 2PC."
+                        value={qExplanation}
+                        onChange={(e) => setQExplanation(e.target.value)}
+                        className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                      />
+                    </div>
+
+                    {/* Defense Timers (For Oral & Written) */}
+                    {qScoringMode !== 'options' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-xl bg-surface-container-low border border-outline-variant/20">
+                        <div className="flex flex-col gap-1">
+                          <label className="font-bold text-[11px] text-on-surface">Read/Prep Time (Seconds)</label>
+                          <input
+                            type="number"
+                            value={qReadTimeSeconds}
+                            onChange={(e) => setQReadTimeSeconds(parseInt(e.target.value) || 45)}
+                            className="p-2 rounded-lg bg-surface-container border border-outline-variant/30 text-xs font-mono"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="font-bold text-[11px] text-on-surface">Defense / Writing Time (Seconds)</label>
+                          <input
+                            type="number"
+                            value={qVerbalTimeSeconds}
+                            onChange={(e) => setQVerbalTimeSeconds(parseInt(e.target.value) || 90)}
+                            className="p-2 rounded-lg bg-surface-container border border-outline-variant/30 text-xs font-mono"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Submit Button */}
+                    <div className="flex justify-end pt-2">
+                      <button
+                        type="button"
+                        disabled={isSubmittingQuestion}
+                        onClick={handleFeedSingleQuestion}
+                        className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 shadow-xs cursor-pointer transition-all"
+                      >
+                        {isSubmittingQuestion ? (
+                          <>
+                            <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                            <span>Ingesting Question to DB...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
+                            <span>Push Question to Sovereign DB</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: POSTGRESQL FORMAT AVAILABILITY & SQL CONSOLE */}
+              {qSectionTab === 'sql' && (
+                <div className="space-y-6">
+                  {/* Status Banner */}
+                  {sqlExecuteResult && (
+                    <div
+                      className={`p-4 rounded-2xl border text-xs font-bold flex items-center gap-2 ${
+                        sqlExecuteResult.ok
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[20px]">
+                        {sqlExecuteResult.ok ? 'check_circle' : 'error'}
+                      </span>
+                      <span>
+                        {sqlExecuteResult.message}{' '}
+                        {sqlExecuteResult.rowCount !== undefined && `(${sqlExecuteResult.rowCount} rows affected)`}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Panel A: Live Generated PostgreSQL Syntax */}
+                  <div className="p-5 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
+                      <div>
+                        <h3 className="font-bold font-mono text-sm text-on-surface flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-purple-600 text-[18px]">code</span>
+                          <span>Live Generated PostgreSQL DDL & DML Ingestion Syntax</span>
+                        </h3>
+                        <p className="text-[11px] text-on-surface-variant">
+                          Dynamically compiled from your current authoring inputs. Ready for execution in psql, Supabase SQL Editor, or the console below.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(generatedSql);
+                            setCopiedSql(true);
+                            setTimeout(() => setCopiedSql(false), 2000);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">
+                            {copiedSql ? 'check' : 'content_copy'}
+                          </span>
+                          <span>{copiedSql ? 'Copied!' : 'Copy SQL'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const blob = new Blob([generatedSql], { type: 'text/sql' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `celtm_sovereign_question_${Date.now()}.sql`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">download</span>
+                          <span>Download .sql</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <pre className="p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-72 border border-slate-800 leading-relaxed">
+                      <code>{generatedSql}</code>
+                    </pre>
+                  </div>
+
+                  {/* Panel B: Raw PostgreSQL Batch Execution Console */}
+                  <div className="p-5 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
+                      <div>
+                        <h3 className="font-bold font-mono text-sm text-on-surface flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-purple-600 text-[18px]">terminal</span>
+                          <span>Raw PostgreSQL Batch Execution Console</span>
+                        </h3>
+                        <p className="text-[11px] text-on-surface-variant">
+                          Execute arbitrary transaction-wrapped SQL statements directly into the sovereign database.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRawSqlInput(`-- Sample Sovereign Batch Question Ingestion
+DO $$
+DECLARE
+    v_qid UUID := gen_random_uuid();
+BEGIN
+    INSERT INTO celtm.questions (id, institution_id, author_id, sample_key)
+    VALUES (v_qid, NULL, NULL, 'sa_' || substr(md5(random()::text), 1, 16));
+
+    INSERT INTO celtm.question_versions (
+        id, question_id, version, skill_id, stem, fingerprint, difficulty,
+        question_type, rubric, answer_key, explanation, provenance, status, options, dimension
+    ) VALUES (
+        gen_random_uuid(), v_qid, 1, celtm.skill_id('sys'),
+        'Explain the Byzantine Fault Tolerance algorithm mechanics under partial network partition.',
+        md5('explain the byzantine fault tolerance algorithm mechanics'),
+        'Hard', 'Long Answer (Rubric)', '{}'::jsonb,
+        '{"modelAnswer": "PBFT requires 3f + 1 nodes to tolerate f faulty or malicious nodes across pre-prepare, prepare, and commit phases."}'::jsonb,
+        'PBFT guarantees safety and liveness provided at most (n-1)/3 nodes are Byzantine.',
+        'Super Admin Sovereign Bank', 'approved', '[]'::jsonb, 'sys'
+    );
+
+    INSERT INTO celtm.abl_scenarios (
+        career_id, career_name, difficulty, dimension, scenario_title,
+        scenario_context, read_time_seconds, verbal_time_seconds,
+        rubric_criteria, expected_invariants, sample_solution_outline
+    ) VALUES (
+        'global', 'Global Academic Cohort', 'hard', 'sys',
+        'Byzantine Fault Tolerance Defense',
+        'Explain the Byzantine Fault Tolerance algorithm mechanics under partial network partition.',
+        45, 90,
+        '[{"criterion": "3f+1 Proof", "weight": 50}, {"criterion": "Quorum Commit Phase", "weight": 50}]'::jsonb,
+        '["3f + 1 node requirement", "pre-prepare prepare commit phases"]'::jsonb,
+        'State proof of 3f+1 and walk through two-phase message quorum'
+    );
+END $$;`);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer self-start sm:self-auto"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">auto_fix_high</span>
+                        <span>Load Sample Script</span>
+                      </button>
+                    </div>
+
+                    <textarea
+                      rows={8}
+                      placeholder="Paste your PostgreSQL SQL statements here (e.g. INSERT INTO celtm.questions...)..."
+                      value={rawSqlInput}
+                      onChange={(e) => setRawSqlInput(e.target.value)}
+                      className="w-full p-3.5 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 border border-slate-800 leading-relaxed"
+                    />
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-[11px] font-mono text-on-surface-variant">
+                        Atomic execution inside transaction block with safety validation.
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isExecutingSql}
+                        onClick={handleExecuteRawSql}
+                        className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                      >
+                        {isExecutingSql ? (
+                          <>
+                            <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                            <span>Executing SQL...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                            <span>Execute PostgreSQL Batch</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: SOVEREIGN QUESTION CATALOG */}
+              {qSectionTab === 'catalog' && (
+                <div className="space-y-4">
+                  {/* Search and Filters */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="relative flex-1 max-w-md">
+                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">
+                        search
+                      </span>
+                      <input
+                        type="text"
+                        value={qSearchQuery}
+                        onChange={(e) => setQSearchQuery(e.target.value)}
+                        placeholder="Search stem, dimension, or question type..."
+                        className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 p-1 bg-surface-container rounded-xl self-start sm:self-auto border border-outline-variant/20">
+                      {[
+                        { id: 'all', label: `All (${workspace.questions?.length || 0})` },
+                        { id: 'mcq', label: 'MCQ' },
+                        { id: 'short', label: 'Short Answer' },
+                        { id: 'long', label: 'Long Answer' },
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setQFilterType(f.id)}
+                          className={`px-3 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer ${
+                            qFilterType === f.id
+                              ? 'bg-purple-600 text-white shadow-xs'
+                              : 'text-on-surface-variant hover:text-on-surface'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Catalog List */}
+                  {filteredQuestions.length === 0 ? (
+                    <div className="p-12 text-center rounded-2xl bg-surface-container/20 border border-outline-variant/20 space-y-2">
+                      <span className="material-symbols-outlined text-[36px] text-on-surface-variant opacity-50">
+                        quiz
+                      </span>
+                      <p className="text-xs text-on-surface-variant">
+                        No sovereign questions found matching your filter criteria.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {filteredQuestions.map((q) => (
+                        <div
+                          key={q.version_id || q.question_id}
+                          className="p-4 rounded-2xl bg-surface-container/30 border border-outline-variant/30 hover:border-purple-500/40 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                        >
+                          <div className="space-y-2 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {/* Dimension Badge */}
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400">
+                                {q.dimension}
+                              </span>
+
+                              {/* Question Type Badge */}
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-surface-container-high text-on-surface">
+                                {q.question_type}
+                              </span>
+
+                              {/* Difficulty Badge */}
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                                  q.difficulty === 'Easy'
+                                    ? 'bg-emerald-500/15 text-emerald-600'
+                                    : q.difficulty === 'Hard'
+                                    ? 'bg-rose-500/15 text-rose-600'
+                                    : 'bg-amber-500/15 text-amber-600'
+                                }`}
+                              >
+                                {q.difficulty}
+                              </span>
+
+                              {/* ABL Modality Ready Badge */}
+                              {q.is_abl_ready ? (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[13px]">record_voice_over</span>
+                                  <span>Oral Defense & CELTM Write Active</span>
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[13px]">desktop_windows</span>
+                                  <span>CBT Benchmark Only</span>
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Stem */}
+                            <p className="text-xs text-on-surface font-medium leading-relaxed">
+                              {q.stem}
+                            </p>
+
+                            {/* Explanation / Model Answer preview */}
+                            {q.explanation && (
+                              <p className="text-[11px] text-on-surface-variant font-mono line-clamp-2">
+                                <span className="text-purple-600 font-bold">Rationale:</span> {q.explanation}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Delete Button */}
+                          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteQuestion(q.question_id)}
+                              className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-mono text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                              title="Delete from sovereign question bank"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">delete</span>
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
+
             {/* 3. INSTITUTION DIRECTORY BENTO */}
             <section className="rounded-[2.5rem] bg-surface-container-lowest dark:bg-[#121215] border border-outline-variant/30 dark:border-white/10 p-6 sm:p-8 shadow-sm flex flex-col gap-5">
               <div className="flex items-center justify-between pb-3 border-b border-outline-variant/20">
@@ -1530,6 +2217,693 @@ COMMIT;`;
                   );
                 })}
               </div>
+            </section>
+
+            {/* 5. SOVEREIGN QUESTION BANK & INGESTION NODE */}
+            <section className="p-6 sm:p-8 rounded-[2rem] bg-surface-container-lowest dark:bg-[#121215] border border-outline-variant/30 dark:border-white/10 shadow-sm space-y-6">
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant/20">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-purple-600 dark:text-purple-400 text-[26px]">
+                      account_tree
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-bold font-headline text-on-surface">
+                      Sovereign Question Bank & Ingestion Node
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-on-surface-variant max-w-3xl">
+                    Feed sovereign benchmark questions directly into the database. Short Answer and Long Answer questions automatically feed into <strong className="text-purple-600 dark:text-purple-400">Oral Defense</strong> (verbal) and <strong className="text-purple-600 dark:text-purple-400">CELTM Write</strong> (written) assessments, while Multiple Choice (MCQ) feeds the CBT objective exam engine.
+                  </p>
+                </div>
+
+                {/* Sub-tab Switcher */}
+                <div className="flex items-center gap-1.5 p-1 bg-surface-container rounded-2xl shrink-0 self-start sm:self-auto border border-outline-variant/20">
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('push')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'push'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add_task</span>
+                    <span>Push 1 Question</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('sql')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'sql'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">terminal</span>
+                    <span>PostgreSQL Format & SQL</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('catalog')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'catalog'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">database</span>
+                    <span>Sovereign Catalog ({workspace.questions?.length || 0})</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* TAB 1: PUSH 1 QUESTION EACH (INTERACTIVE AUTHORING FORM) */}
+              {qSectionTab === 'push' && (
+                <div className="space-y-6">
+                  {qSuccessMessage && (
+                    <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                      <span>{qSuccessMessage}</span>
+                    </div>
+                  )}
+
+                  {/* Mode / Capability Notice Banner */}
+                  <div className={`p-4 rounded-2xl border flex items-start gap-3 transition-colors ${
+                    qScoringMode === 'options'
+                      ? 'bg-blue-500/10 border-blue-500/30 text-blue-900 dark:text-blue-200'
+                      : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                  }`}>
+                    <span className="material-symbols-outlined text-[22px] shrink-0 mt-0.5">
+                      {qScoringMode === 'options' ? 'info' : 'verified'}
+                    </span>
+                    <div className="text-xs space-y-1">
+                      <div className="font-bold font-mono uppercase tracking-wider">
+                        {qScoringMode === 'options'
+                          ? 'Assessment Destination: CBT Objective Benchmark Exam Engine'
+                          : 'Assessment Destination: Oral Defense (Verbal) + CELTM Write (Written) + CBT'}
+                      </div>
+                      <p className="leading-relaxed opacity-90">
+                        {qScoringMode === 'options'
+                          ? 'Multiple Choice (MCQ) questions are fed into the foundational CBT benchmark exam engine with automated option-checking. They are strictly excluded from Oral Defense & CELTM Write.'
+                          : 'Short Answer and Long Answer questions automatically feed into both the CBT engine AND the Oral Defense & CELTM Write scenario repositories with architectural invariants and rubric criteria.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-5">
+                    {/* Row 1: Question Type & Scoring Mode */}
+                    <div className="flex flex-col gap-2">
+                      <label className="font-bold text-xs text-on-surface flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-purple-600 text-[16px]">tune</span>
+                        <span>Question Modality & Ingestion Type</span>
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { id: 'Multiple Choice (MCQ)', label: 'MCQ (CBT Only)', icon: 'check_box', mode: 'options' },
+                          { id: 'Short Answer (Deterministic)', label: 'Short Answer (Oral / Written / CBT)', icon: 'short_text', mode: 'deterministic' },
+                          { id: 'Long Answer (Rubric)', label: 'Long Answer (Oral / Written / CBT)', icon: 'subject', mode: 'rubric' },
+                        ].map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => handleQTypeChange(t.id)}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+                              qType === t.id
+                                ? 'bg-purple-600 text-white shadow-xs'
+                                : 'bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-on-surface'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[16px]">{t.icon}</span>
+                            <span>{t.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Row 2: Subject/Dimension, Difficulty, Target Career */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* Subject / Capability Dimension */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface flex items-center gap-1">
+                          <span className="material-symbols-outlined text-purple-600 text-[14px]">school</span>
+                          <span>Subject / Capability Dimension</span>
+                        </label>
+                        <input
+                          type="text"
+                          list="sovereign-dim-suggestions"
+                          value={qDimension}
+                          onChange={(e) => setQDimension(e.target.value)}
+                          placeholder="e.g. Operating Systems, sys, ai, dat, fra..."
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium"
+                        />
+                        <datalist id="sovereign-dim-suggestions">
+                          <option value="Operating Systems">Operating Systems</option>
+                          <option value="Computer Networks">Computer Networks</option>
+                          <option value="Distributed Systems">Distributed Systems</option>
+                          <option value="Database Engineering">Database Engineering</option>
+                          <option value="Cloud Architecture">Cloud Architecture</option>
+                          <option value="sys">sys · Systems & Engineering Craft</option>
+                          <option value="ai">ai · Applied AI & ML</option>
+                          <option value="dat">dat · Data Systems & Algorithms</option>
+                          <option value="fra">fra · Architecture & Frameworks</option>
+                          <option value="com">com · Communication & Synthesis</option>
+                          <option value="del">del · Delivery & Resilience</option>
+                        </datalist>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {['sys', 'ai', 'dat', 'fra', 'Operating Systems', 'Distributed Systems'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setQDimension(preset)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-all ${
+                                qDimension === preset
+                                  ? 'bg-purple-600 text-white font-bold'
+                                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Target Difficulty */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface">Target Difficulty</label>
+                        <select
+                          value={qDifficulty}
+                          onChange={(e) => setQDifficulty(e.target.value as typeof qDifficulty)}
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                        >
+                          <option value="Easy">Easy (Foundational Invariant)</option>
+                          <option value="Medium">Medium (Application & Scale)</option>
+                          <option value="Hard">Hard (Failure Modes & Architecture)</option>
+                        </select>
+                      </div>
+
+                      {/* Target Career / Track */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface">Target Career / Track</label>
+                        <input
+                          type="text"
+                          value={qTargetCareer}
+                          onChange={(e) => setQTargetCareer(e.target.value)}
+                          placeholder="Global / All Specializations"
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium"
+                        />
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {['Global / All Specializations', 'ai-systems-architect', 'backend-systems-engineer', 'fullstack-engineer'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setQTargetCareer(preset)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono truncate max-w-[160px] cursor-pointer transition-all ${
+                                qTargetCareer === preset
+                                  ? 'bg-purple-600 text-white font-bold'
+                                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Row 3: Question Stem / Prompt */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-bold text-xs text-on-surface">Question Stem / Technical Prompt</label>
+                      <textarea
+                        rows={3}
+                        placeholder="e.g. In an event-driven architecture, what prevents dual-write anomalies between Postgres and Kafka during unexpected process crash?"
+                        value={qStem}
+                        onChange={(e) => setQStem(e.target.value)}
+                        className="p-3 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium leading-relaxed"
+                      />
+                    </div>
+
+                    {/* Row 4: Answer Content Based on Modality */}
+                    {qScoringMode === 'options' && (
+                      <div className="space-y-2 pt-1">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-xs text-on-surface">
+                            Options & Radio Selection for Correct Choice
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setQOptions(['True', 'False', '', ''])}
+                              className="text-[10px] text-purple-600 hover:underline font-mono"
+                            >
+                              Fill True/False
+                            </button>
+                            <span className="text-[10px] text-on-surface-variant font-mono">
+                              Click radio button for correct answer
+                            </span>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {qOptions.map((opt, idx) => (
+                            <div
+                              key={idx}
+                              className={`p-2.5 rounded-xl border flex items-center gap-2 transition-all ${
+                                qCorrectIndex === idx
+                                  ? 'border-emerald-500 bg-emerald-500/10'
+                                  : 'border-outline-variant/30 bg-surface-container'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="saCorrectChoice"
+                                checked={qCorrectIndex === idx}
+                                onChange={() => setQCorrectIndex(idx)}
+                                className="cursor-pointer accent-emerald-600"
+                                id={`sa-opt-${idx}`}
+                              />
+                              <label htmlFor={`sa-opt-${idx}`} className="font-mono font-bold text-xs cursor-pointer">
+                                {String.fromCharCode(65 + idx)}.
+                              </label>
+                              <input
+                                type="text"
+                                placeholder={`Option ${String.fromCharCode(65 + idx)} text`}
+                                value={opt}
+                                onChange={(e) => {
+                                  const next = [...qOptions];
+                                  next[idx] = e.target.value;
+                                  setQOptions(next);
+                                }}
+                                className="flex-1 bg-transparent border-0 text-on-surface text-xs focus:outline-none font-medium"
+                              />
+                              {qCorrectIndex === idx && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-bold">
+                                  CORRECT
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {qScoringMode === 'deterministic' && (
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-xs text-on-surface">
+                            Deterministic Correct Answer Key (Short Answer)
+                          </label>
+                          <span className="text-[10px] text-on-surface-variant font-mono">
+                            Separate acceptable aliases with |
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="e.g. Transactional Outbox|Outbox Pattern|CDC Outbox"
+                          value={qShortAnswer}
+                          onChange={(e) => setQShortAnswer(e.target.value)}
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface font-mono text-xs focus:outline-none focus:border-purple-600"
+                        />
+                        <span className="text-[10px] text-on-surface-variant">
+                          In Oral Defense and CELTM Write sessions, this key supplies the ground-truth technical invariant for evaluation.
+                        </span>
+                      </div>
+                    )}
+
+                    {qScoringMode === 'rubric' && (
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <label className="font-bold text-xs text-on-surface">
+                          Model Answer & Evaluation Rubric Criteria (Long Answer)
+                        </label>
+                        <textarea
+                          rows={3}
+                          placeholder="e.g. Must detail outbox table write within DB transaction, CDC/Debezium log polling, at-least-once message delivery, and consumer idempotency."
+                          value={qLongAnswer}
+                          onChange={(e) => setQLongAnswer(e.target.value)}
+                          className="p-3 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium leading-relaxed"
+                        />
+                        <span className="text-[10px] text-on-surface-variant">
+                          Synthesized into oral defense rubrics and automated grading invariants across both verbal defense and written engineering sheets.
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Pedagogical Explanation */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-bold text-xs text-on-surface">
+                        Pedagogical Explanation & Academic Rationale (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. The Transactional Outbox pattern guarantees atomicity between database mutations and outbox message publishing without 2PC."
+                        value={qExplanation}
+                        onChange={(e) => setQExplanation(e.target.value)}
+                        className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                      />
+                    </div>
+
+                    {/* Defense Timers (For Oral & Written) */}
+                    {qScoringMode !== 'options' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-xl bg-surface-container-low border border-outline-variant/20">
+                        <div className="flex flex-col gap-1">
+                          <label className="font-bold text-[11px] text-on-surface">Read/Prep Time (Seconds)</label>
+                          <input
+                            type="number"
+                            value={qReadTimeSeconds}
+                            onChange={(e) => setQReadTimeSeconds(parseInt(e.target.value) || 45)}
+                            className="p-2 rounded-lg bg-surface-container border border-outline-variant/30 text-xs font-mono"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="font-bold text-[11px] text-on-surface">Defense / Writing Time (Seconds)</label>
+                          <input
+                            type="number"
+                            value={qVerbalTimeSeconds}
+                            onChange={(e) => setQVerbalTimeSeconds(parseInt(e.target.value) || 90)}
+                            className="p-2 rounded-lg bg-surface-container border border-outline-variant/30 text-xs font-mono"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Submit Button */}
+                    <div className="flex justify-end pt-2">
+                      <button
+                        type="button"
+                        disabled={isSubmittingQuestion}
+                        onClick={handleFeedSingleQuestion}
+                        className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 shadow-xs cursor-pointer transition-all"
+                      >
+                        {isSubmittingQuestion ? (
+                          <>
+                            <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                            <span>Ingesting Question to DB...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
+                            <span>Push Question to Sovereign DB</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: POSTGRESQL FORMAT AVAILABILITY & SQL CONSOLE */}
+              {qSectionTab === 'sql' && (
+                <div className="space-y-6">
+                  {/* Status Banner */}
+                  {sqlExecuteResult && (
+                    <div
+                      className={`p-4 rounded-2xl border text-xs font-bold flex items-center gap-2 ${
+                        sqlExecuteResult.ok
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[20px]">
+                        {sqlExecuteResult.ok ? 'check_circle' : 'error'}
+                      </span>
+                      <span>
+                        {sqlExecuteResult.message}{' '}
+                        {sqlExecuteResult.rowCount !== undefined && `(${sqlExecuteResult.rowCount} rows affected)`}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Panel A: Live Generated PostgreSQL Syntax */}
+                  <div className="p-5 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
+                      <div>
+                        <h3 className="font-bold font-mono text-sm text-on-surface flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-purple-600 text-[18px]">code</span>
+                          <span>Live Generated PostgreSQL DDL & DML Ingestion Syntax</span>
+                        </h3>
+                        <p className="text-[11px] text-on-surface-variant">
+                          Dynamically compiled from your current authoring inputs. Ready for execution in psql, Supabase SQL Editor, or the console below.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(generatedSql);
+                            setCopiedSql(true);
+                            setTimeout(() => setCopiedSql(false), 2000);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">
+                            {copiedSql ? 'check' : 'content_copy'}
+                          </span>
+                          <span>{copiedSql ? 'Copied!' : 'Copy SQL'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const blob = new Blob([generatedSql], { type: 'text/sql' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `celtm_sovereign_question_${Date.now()}.sql`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">download</span>
+                          <span>Download .sql</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <pre className="p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-72 border border-slate-800 leading-relaxed">
+                      <code>{generatedSql}</code>
+                    </pre>
+                  </div>
+
+                  {/* Panel B: Raw PostgreSQL Batch Execution Console */}
+                  <div className="p-5 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
+                      <div>
+                        <h3 className="font-bold font-mono text-sm text-on-surface flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-purple-600 text-[18px]">terminal</span>
+                          <span>Raw PostgreSQL Batch Execution Console</span>
+                        </h3>
+                        <p className="text-[11px] text-on-surface-variant">
+                          Execute arbitrary transaction-wrapped SQL statements directly into the sovereign database.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRawSqlInput(`-- Sample Sovereign Batch Question Ingestion
+DO $$
+DECLARE
+    v_qid UUID := gen_random_uuid();
+BEGIN
+    INSERT INTO celtm.questions (id, institution_id, author_id, sample_key)
+    VALUES (v_qid, NULL, NULL, 'sa_' || substr(md5(random()::text), 1, 16));
+
+    INSERT INTO celtm.question_versions (
+        id, question_id, version, skill_id, stem, fingerprint, difficulty,
+        question_type, rubric, answer_key, explanation, provenance, status, options, dimension
+    ) VALUES (
+        gen_random_uuid(), v_qid, 1, celtm.skill_id('sys'),
+        'Explain the Byzantine Fault Tolerance algorithm mechanics under partial network partition.',
+        md5('explain the byzantine fault tolerance algorithm mechanics'),
+        'Hard', 'Long Answer (Rubric)', '{}'::jsonb,
+        '{"modelAnswer": "PBFT requires 3f + 1 nodes to tolerate f faulty or malicious nodes across pre-prepare, prepare, and commit phases."}'::jsonb,
+        'PBFT guarantees safety and liveness provided at most (n-1)/3 nodes are Byzantine.',
+        'Super Admin Sovereign Bank', 'approved', '[]'::jsonb, 'sys'
+    );
+
+    INSERT INTO celtm.abl_scenarios (
+        career_id, career_name, difficulty, dimension, scenario_title,
+        scenario_context, read_time_seconds, verbal_time_seconds,
+        rubric_criteria, expected_invariants, sample_solution_outline
+    ) VALUES (
+        'global', 'Global Academic Cohort', 'hard', 'sys',
+        'Byzantine Fault Tolerance Defense',
+        'Explain the Byzantine Fault Tolerance algorithm mechanics under partial network partition.',
+        45, 90,
+        '[{"criterion": "3f+1 Proof", "weight": 50}, {"criterion": "Quorum Commit Phase", "weight": 50}]'::jsonb,
+        '["3f + 1 node requirement", "pre-prepare prepare commit phases"]'::jsonb,
+        'State proof of 3f+1 and walk through two-phase message quorum'
+    );
+END $$;`);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer self-start sm:self-auto"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">auto_fix_high</span>
+                        <span>Load Sample Script</span>
+                      </button>
+                    </div>
+
+                    <textarea
+                      rows={8}
+                      placeholder="Paste your PostgreSQL SQL statements here (e.g. INSERT INTO celtm.questions...)..."
+                      value={rawSqlInput}
+                      onChange={(e) => setRawSqlInput(e.target.value)}
+                      className="w-full p-3.5 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 border border-slate-800 leading-relaxed"
+                    />
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-[11px] font-mono text-on-surface-variant">
+                        Atomic execution inside transaction block with safety validation.
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isExecutingSql}
+                        onClick={handleExecuteRawSql}
+                        className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                      >
+                        {isExecutingSql ? (
+                          <>
+                            <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                            <span>Executing SQL...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                            <span>Execute PostgreSQL Batch</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: SOVEREIGN QUESTION CATALOG */}
+              {qSectionTab === 'catalog' && (
+                <div className="space-y-4">
+                  {/* Search and Filters */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="relative flex-1 max-w-md">
+                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">
+                        search
+                      </span>
+                      <input
+                        type="text"
+                        value={qSearchQuery}
+                        onChange={(e) => setQSearchQuery(e.target.value)}
+                        placeholder="Search stem, dimension, or question type..."
+                        className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 p-1 bg-surface-container rounded-xl self-start sm:self-auto border border-outline-variant/20">
+                      {[
+                        { id: 'all', label: `All (${workspace.questions?.length || 0})` },
+                        { id: 'mcq', label: 'MCQ' },
+                        { id: 'short', label: 'Short Answer' },
+                        { id: 'long', label: 'Long Answer' },
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setQFilterType(f.id)}
+                          className={`px-3 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer ${
+                            qFilterType === f.id
+                              ? 'bg-purple-600 text-white shadow-xs'
+                              : 'text-on-surface-variant hover:text-on-surface'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Catalog List */}
+                  {filteredQuestions.length === 0 ? (
+                    <div className="p-12 text-center rounded-2xl bg-surface-container/20 border border-outline-variant/20 space-y-2">
+                      <span className="material-symbols-outlined text-[36px] text-on-surface-variant opacity-50">
+                        quiz
+                      </span>
+                      <p className="text-xs text-on-surface-variant">
+                        No sovereign questions found matching your filter criteria.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {filteredQuestions.map((q) => (
+                        <div
+                          key={q.version_id || q.question_id}
+                          className="p-4 rounded-2xl bg-surface-container/30 border border-outline-variant/30 hover:border-purple-500/40 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                        >
+                          <div className="space-y-2 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {/* Dimension Badge */}
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400">
+                                {q.dimension}
+                              </span>
+
+                              {/* Question Type Badge */}
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-surface-container-high text-on-surface">
+                                {q.question_type}
+                              </span>
+
+                              {/* Difficulty Badge */}
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                                  q.difficulty === 'Easy'
+                                    ? 'bg-emerald-500/15 text-emerald-600'
+                                    : q.difficulty === 'Hard'
+                                    ? 'bg-rose-500/15 text-rose-600'
+                                    : 'bg-amber-500/15 text-amber-600'
+                                }`}
+                              >
+                                {q.difficulty}
+                              </span>
+
+                              {/* ABL Modality Ready Badge */}
+                              {q.is_abl_ready ? (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[13px]">record_voice_over</span>
+                                  <span>Oral Defense & CELTM Write Active</span>
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[13px]">desktop_windows</span>
+                                  <span>CBT Benchmark Only</span>
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Stem */}
+                            <p className="text-xs text-on-surface font-medium leading-relaxed">
+                              {q.stem}
+                            </p>
+
+                            {/* Explanation / Model Answer preview */}
+                            {q.explanation && (
+                              <p className="text-[11px] text-on-surface-variant font-mono line-clamp-2">
+                                <span className="text-purple-600 font-bold">Rationale:</span> {q.explanation}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Delete Button */}
+                          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteQuestion(q.question_id)}
+                              className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-mono text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                              title="Delete from sovereign question bank"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">delete</span>
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
 
             {/* 4. OPPORTUNITIES & WEEKLY BRIEFINGS COMMAND CENTER */}
@@ -1830,6 +3204,693 @@ COMMIT;`;
             </section>
 
 
+
+            {/* 5. SOVEREIGN QUESTION BANK & INGESTION NODE */}
+            <section className="p-6 sm:p-8 rounded-[2rem] bg-surface-container-lowest dark:bg-[#121215] border border-outline-variant/30 dark:border-white/10 shadow-sm space-y-6">
+              {/* Header */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-outline-variant/20">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-purple-600 dark:text-purple-400 text-[26px]">
+                      account_tree
+                    </span>
+                    <h2 className="text-xl sm:text-2xl font-bold font-headline text-on-surface">
+                      Sovereign Question Bank & Ingestion Node
+                    </h2>
+                  </div>
+                  <p className="text-xs sm:text-sm text-on-surface-variant max-w-3xl">
+                    Feed sovereign benchmark questions directly into the database. Short Answer and Long Answer questions automatically feed into <strong className="text-purple-600 dark:text-purple-400">Oral Defense</strong> (verbal) and <strong className="text-purple-600 dark:text-purple-400">CELTM Write</strong> (written) assessments, while Multiple Choice (MCQ) feeds the CBT objective exam engine.
+                  </p>
+                </div>
+
+                {/* Sub-tab Switcher */}
+                <div className="flex items-center gap-1.5 p-1 bg-surface-container rounded-2xl shrink-0 self-start sm:self-auto border border-outline-variant/20">
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('push')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'push'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">add_task</span>
+                    <span>Push 1 Question</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('sql')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'sql'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">terminal</span>
+                    <span>PostgreSQL Format & SQL</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQSectionTab('catalog')}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all cursor-pointer flex items-center gap-1.5 ${
+                      qSectionTab === 'catalog'
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-on-surface-variant hover:text-on-surface'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">database</span>
+                    <span>Sovereign Catalog ({workspace.questions?.length || 0})</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* TAB 1: PUSH 1 QUESTION EACH (INTERACTIVE AUTHORING FORM) */}
+              {qSectionTab === 'push' && (
+                <div className="space-y-6">
+                  {qSuccessMessage && (
+                    <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                      <span>{qSuccessMessage}</span>
+                    </div>
+                  )}
+
+                  {/* Mode / Capability Notice Banner */}
+                  <div className={`p-4 rounded-2xl border flex items-start gap-3 transition-colors ${
+                    qScoringMode === 'options'
+                      ? 'bg-blue-500/10 border-blue-500/30 text-blue-900 dark:text-blue-200'
+                      : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200'
+                  }`}>
+                    <span className="material-symbols-outlined text-[22px] shrink-0 mt-0.5">
+                      {qScoringMode === 'options' ? 'info' : 'verified'}
+                    </span>
+                    <div className="text-xs space-y-1">
+                      <div className="font-bold font-mono uppercase tracking-wider">
+                        {qScoringMode === 'options'
+                          ? 'Assessment Destination: CBT Objective Benchmark Exam Engine'
+                          : 'Assessment Destination: Oral Defense (Verbal) + CELTM Write (Written) + CBT'}
+                      </div>
+                      <p className="leading-relaxed opacity-90">
+                        {qScoringMode === 'options'
+                          ? 'Multiple Choice (MCQ) questions are fed into the foundational CBT benchmark exam engine with automated option-checking. They are strictly excluded from Oral Defense & CELTM Write.'
+                          : 'Short Answer and Long Answer questions automatically feed into both the CBT engine AND the Oral Defense & CELTM Write scenario repositories with architectural invariants and rubric criteria.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-5">
+                    {/* Row 1: Question Type & Scoring Mode */}
+                    <div className="flex flex-col gap-2">
+                      <label className="font-bold text-xs text-on-surface flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-purple-600 text-[16px]">tune</span>
+                        <span>Question Modality & Ingestion Type</span>
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { id: 'Multiple Choice (MCQ)', label: 'MCQ (CBT Only)', icon: 'check_box', mode: 'options' },
+                          { id: 'Short Answer (Deterministic)', label: 'Short Answer (Oral / Written / CBT)', icon: 'short_text', mode: 'deterministic' },
+                          { id: 'Long Answer (Rubric)', label: 'Long Answer (Oral / Written / CBT)', icon: 'subject', mode: 'rubric' },
+                        ].map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => handleQTypeChange(t.id)}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold font-mono flex items-center gap-1.5 transition-all cursor-pointer ${
+                              qType === t.id
+                                ? 'bg-purple-600 text-white shadow-xs'
+                                : 'bg-surface-container border border-outline-variant/30 text-on-surface-variant hover:text-on-surface'
+                            }`}
+                          >
+                            <span className="material-symbols-outlined text-[16px]">{t.icon}</span>
+                            <span>{t.label}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Row 2: Subject/Dimension, Difficulty, Target Career */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* Subject / Capability Dimension */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface flex items-center gap-1">
+                          <span className="material-symbols-outlined text-purple-600 text-[14px]">school</span>
+                          <span>Subject / Capability Dimension</span>
+                        </label>
+                        <input
+                          type="text"
+                          list="sovereign-dim-suggestions"
+                          value={qDimension}
+                          onChange={(e) => setQDimension(e.target.value)}
+                          placeholder="e.g. Operating Systems, sys, ai, dat, fra..."
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium"
+                        />
+                        <datalist id="sovereign-dim-suggestions">
+                          <option value="Operating Systems">Operating Systems</option>
+                          <option value="Computer Networks">Computer Networks</option>
+                          <option value="Distributed Systems">Distributed Systems</option>
+                          <option value="Database Engineering">Database Engineering</option>
+                          <option value="Cloud Architecture">Cloud Architecture</option>
+                          <option value="sys">sys · Systems & Engineering Craft</option>
+                          <option value="ai">ai · Applied AI & ML</option>
+                          <option value="dat">dat · Data Systems & Algorithms</option>
+                          <option value="fra">fra · Architecture & Frameworks</option>
+                          <option value="com">com · Communication & Synthesis</option>
+                          <option value="del">del · Delivery & Resilience</option>
+                        </datalist>
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {['sys', 'ai', 'dat', 'fra', 'Operating Systems', 'Distributed Systems'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setQDimension(preset)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer transition-all ${
+                                qDimension === preset
+                                  ? 'bg-purple-600 text-white font-bold'
+                                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Target Difficulty */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface">Target Difficulty</label>
+                        <select
+                          value={qDifficulty}
+                          onChange={(e) => setQDifficulty(e.target.value as typeof qDifficulty)}
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                        >
+                          <option value="Easy">Easy (Foundational Invariant)</option>
+                          <option value="Medium">Medium (Application & Scale)</option>
+                          <option value="Hard">Hard (Failure Modes & Architecture)</option>
+                        </select>
+                      </div>
+
+                      {/* Target Career / Track */}
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-bold text-[11px] text-on-surface">Target Career / Track</label>
+                        <input
+                          type="text"
+                          value={qTargetCareer}
+                          onChange={(e) => setQTargetCareer(e.target.value)}
+                          placeholder="Global / All Specializations"
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium"
+                        />
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {['Global / All Specializations', 'ai-systems-architect', 'backend-systems-engineer', 'fullstack-engineer'].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setQTargetCareer(preset)}
+                              className={`px-2 py-0.5 rounded text-[10px] font-mono truncate max-w-[160px] cursor-pointer transition-all ${
+                                qTargetCareer === preset
+                                  ? 'bg-purple-600 text-white font-bold'
+                                  : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Row 3: Question Stem / Prompt */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-bold text-xs text-on-surface">Question Stem / Technical Prompt</label>
+                      <textarea
+                        rows={3}
+                        placeholder="e.g. In an event-driven architecture, what prevents dual-write anomalies between Postgres and Kafka during unexpected process crash?"
+                        value={qStem}
+                        onChange={(e) => setQStem(e.target.value)}
+                        className="p-3 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium leading-relaxed"
+                      />
+                    </div>
+
+                    {/* Row 4: Answer Content Based on Modality */}
+                    {qScoringMode === 'options' && (
+                      <div className="space-y-2 pt-1">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-xs text-on-surface">
+                            Options & Radio Selection for Correct Choice
+                          </label>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setQOptions(['True', 'False', '', ''])}
+                              className="text-[10px] text-purple-600 hover:underline font-mono"
+                            >
+                              Fill True/False
+                            </button>
+                            <span className="text-[10px] text-on-surface-variant font-mono">
+                              Click radio button for correct answer
+                            </span>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {qOptions.map((opt, idx) => (
+                            <div
+                              key={idx}
+                              className={`p-2.5 rounded-xl border flex items-center gap-2 transition-all ${
+                                qCorrectIndex === idx
+                                  ? 'border-emerald-500 bg-emerald-500/10'
+                                  : 'border-outline-variant/30 bg-surface-container'
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="saCorrectChoice"
+                                checked={qCorrectIndex === idx}
+                                onChange={() => setQCorrectIndex(idx)}
+                                className="cursor-pointer accent-emerald-600"
+                                id={`sa-opt-${idx}`}
+                              />
+                              <label htmlFor={`sa-opt-${idx}`} className="font-mono font-bold text-xs cursor-pointer">
+                                {String.fromCharCode(65 + idx)}.
+                              </label>
+                              <input
+                                type="text"
+                                placeholder={`Option ${String.fromCharCode(65 + idx)} text`}
+                                value={opt}
+                                onChange={(e) => {
+                                  const next = [...qOptions];
+                                  next[idx] = e.target.value;
+                                  setQOptions(next);
+                                }}
+                                className="flex-1 bg-transparent border-0 text-on-surface text-xs focus:outline-none font-medium"
+                              />
+                              {qCorrectIndex === idx && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[9px] font-bold">
+                                  CORRECT
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {qScoringMode === 'deterministic' && (
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <div className="flex items-center justify-between">
+                          <label className="font-bold text-xs text-on-surface">
+                            Deterministic Correct Answer Key (Short Answer)
+                          </label>
+                          <span className="text-[10px] text-on-surface-variant font-mono">
+                            Separate acceptable aliases with |
+                          </span>
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="e.g. Transactional Outbox|Outbox Pattern|CDC Outbox"
+                          value={qShortAnswer}
+                          onChange={(e) => setQShortAnswer(e.target.value)}
+                          className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface font-mono text-xs focus:outline-none focus:border-purple-600"
+                        />
+                        <span className="text-[10px] text-on-surface-variant">
+                          In Oral Defense and CELTM Write sessions, this key supplies the ground-truth technical invariant for evaluation.
+                        </span>
+                      </div>
+                    )}
+
+                    {qScoringMode === 'rubric' && (
+                      <div className="flex flex-col gap-1.5 pt-1">
+                        <label className="font-bold text-xs text-on-surface">
+                          Model Answer & Evaluation Rubric Criteria (Long Answer)
+                        </label>
+                        <textarea
+                          rows={3}
+                          placeholder="e.g. Must detail outbox table write within DB transaction, CDC/Debezium log polling, at-least-once message delivery, and consumer idempotency."
+                          value={qLongAnswer}
+                          onChange={(e) => setQLongAnswer(e.target.value)}
+                          className="p-3 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600 font-medium leading-relaxed"
+                        />
+                        <span className="text-[10px] text-on-surface-variant">
+                          Synthesized into oral defense rubrics and automated grading invariants across both verbal defense and written engineering sheets.
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Pedagogical Explanation */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="font-bold text-xs text-on-surface">
+                        Pedagogical Explanation & Academic Rationale (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. The Transactional Outbox pattern guarantees atomicity between database mutations and outbox message publishing without 2PC."
+                        value={qExplanation}
+                        onChange={(e) => setQExplanation(e.target.value)}
+                        className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                      />
+                    </div>
+
+                    {/* Defense Timers (For Oral & Written) */}
+                    {qScoringMode !== 'options' && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 rounded-xl bg-surface-container-low border border-outline-variant/20">
+                        <div className="flex flex-col gap-1">
+                          <label className="font-bold text-[11px] text-on-surface">Read/Prep Time (Seconds)</label>
+                          <input
+                            type="number"
+                            value={qReadTimeSeconds}
+                            onChange={(e) => setQReadTimeSeconds(parseInt(e.target.value) || 45)}
+                            className="p-2 rounded-lg bg-surface-container border border-outline-variant/30 text-xs font-mono"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="font-bold text-[11px] text-on-surface">Defense / Writing Time (Seconds)</label>
+                          <input
+                            type="number"
+                            value={qVerbalTimeSeconds}
+                            onChange={(e) => setQVerbalTimeSeconds(parseInt(e.target.value) || 90)}
+                            className="p-2 rounded-lg bg-surface-container border border-outline-variant/30 text-xs font-mono"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Submit Button */}
+                    <div className="flex justify-end pt-2">
+                      <button
+                        type="button"
+                        disabled={isSubmittingQuestion}
+                        onClick={handleFeedSingleQuestion}
+                        className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs flex items-center gap-2 shadow-xs cursor-pointer transition-all"
+                      >
+                        {isSubmittingQuestion ? (
+                          <>
+                            <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                            <span>Ingesting Question to DB...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined text-[16px]">cloud_upload</span>
+                            <span>Push Question to Sovereign DB</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 2: POSTGRESQL FORMAT AVAILABILITY & SQL CONSOLE */}
+              {qSectionTab === 'sql' && (
+                <div className="space-y-6">
+                  {/* Status Banner */}
+                  {sqlExecuteResult && (
+                    <div
+                      className={`p-4 rounded-2xl border text-xs font-bold flex items-center gap-2 ${
+                        sqlExecuteResult.ok
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[20px]">
+                        {sqlExecuteResult.ok ? 'check_circle' : 'error'}
+                      </span>
+                      <span>
+                        {sqlExecuteResult.message}{' '}
+                        {sqlExecuteResult.rowCount !== undefined && `(${sqlExecuteResult.rowCount} rows affected)`}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Panel A: Live Generated PostgreSQL Syntax */}
+                  <div className="p-5 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
+                      <div>
+                        <h3 className="font-bold font-mono text-sm text-on-surface flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-purple-600 text-[18px]">code</span>
+                          <span>Live Generated PostgreSQL DDL & DML Ingestion Syntax</span>
+                        </h3>
+                        <p className="text-[11px] text-on-surface-variant">
+                          Dynamically compiled from your current authoring inputs. Ready for execution in psql, Supabase SQL Editor, or the console below.
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard.writeText(generatedSql);
+                            setCopiedSql(true);
+                            setTimeout(() => setCopiedSql(false), 2000);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">
+                            {copiedSql ? 'check' : 'content_copy'}
+                          </span>
+                          <span>{copiedSql ? 'Copied!' : 'Copy SQL'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const blob = new Blob([generatedSql], { type: 'text/sql' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `celtm_sovereign_question_${Date.now()}.sql`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">download</span>
+                          <span>Download .sql</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <pre className="p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[11px] overflow-x-auto max-h-72 border border-slate-800 leading-relaxed">
+                      <code>{generatedSql}</code>
+                    </pre>
+                  </div>
+
+                  {/* Panel B: Raw PostgreSQL Batch Execution Console */}
+                  <div className="p-5 rounded-2xl bg-surface-container/40 border border-outline-variant/30 space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-outline-variant/20">
+                      <div>
+                        <h3 className="font-bold font-mono text-sm text-on-surface flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-purple-600 text-[18px]">terminal</span>
+                          <span>Raw PostgreSQL Batch Execution Console</span>
+                        </h3>
+                        <p className="text-[11px] text-on-surface-variant">
+                          Execute arbitrary transaction-wrapped SQL statements directly into the sovereign database.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRawSqlInput(`-- Sample Sovereign Batch Question Ingestion
+DO $$
+DECLARE
+    v_qid UUID := gen_random_uuid();
+BEGIN
+    INSERT INTO celtm.questions (id, institution_id, author_id, sample_key)
+    VALUES (v_qid, NULL, NULL, 'sa_' || substr(md5(random()::text), 1, 16));
+
+    INSERT INTO celtm.question_versions (
+        id, question_id, version, skill_id, stem, fingerprint, difficulty,
+        question_type, rubric, answer_key, explanation, provenance, status, options, dimension
+    ) VALUES (
+        gen_random_uuid(), v_qid, 1, celtm.skill_id('sys'),
+        'Explain the Byzantine Fault Tolerance algorithm mechanics under partial network partition.',
+        md5('explain the byzantine fault tolerance algorithm mechanics'),
+        'Hard', 'Long Answer (Rubric)', '{}'::jsonb,
+        '{"modelAnswer": "PBFT requires 3f + 1 nodes to tolerate f faulty or malicious nodes across pre-prepare, prepare, and commit phases."}'::jsonb,
+        'PBFT guarantees safety and liveness provided at most (n-1)/3 nodes are Byzantine.',
+        'Super Admin Sovereign Bank', 'approved', '[]'::jsonb, 'sys'
+    );
+
+    INSERT INTO celtm.abl_scenarios (
+        career_id, career_name, difficulty, dimension, scenario_title,
+        scenario_context, read_time_seconds, verbal_time_seconds,
+        rubric_criteria, expected_invariants, sample_solution_outline
+    ) VALUES (
+        'global', 'Global Academic Cohort', 'hard', 'sys',
+        'Byzantine Fault Tolerance Defense',
+        'Explain the Byzantine Fault Tolerance algorithm mechanics under partial network partition.',
+        45, 90,
+        '[{"criterion": "3f+1 Proof", "weight": 50}, {"criterion": "Quorum Commit Phase", "weight": 50}]'::jsonb,
+        '["3f + 1 node requirement", "pre-prepare prepare commit phases"]'::jsonb,
+        'State proof of 3f+1 and walk through two-phase message quorum'
+    );
+END $$;`);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-purple-600 hover:text-white font-mono text-[11px] font-bold text-on-surface flex items-center gap-1 transition-all cursor-pointer self-start sm:self-auto"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">auto_fix_high</span>
+                        <span>Load Sample Script</span>
+                      </button>
+                    </div>
+
+                    <textarea
+                      rows={8}
+                      placeholder="Paste your PostgreSQL SQL statements here (e.g. INSERT INTO celtm.questions...)..."
+                      value={rawSqlInput}
+                      onChange={(e) => setRawSqlInput(e.target.value)}
+                      className="w-full p-3.5 rounded-xl bg-slate-950 text-slate-100 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-purple-500 border border-slate-800 leading-relaxed"
+                    />
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-[11px] font-mono text-on-surface-variant">
+                        Atomic execution inside transaction block with safety validation.
+                      </span>
+                      <button
+                        type="button"
+                        disabled={isExecutingSql}
+                        onClick={handleExecuteRawSql}
+                        className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+                      >
+                        {isExecutingSql ? (
+                          <>
+                            <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>
+                            <span>Executing SQL...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                            <span>Execute PostgreSQL Batch</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: SOVEREIGN QUESTION CATALOG */}
+              {qSectionTab === 'catalog' && (
+                <div className="space-y-4">
+                  {/* Search and Filters */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="relative flex-1 max-w-md">
+                      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">
+                        search
+                      </span>
+                      <input
+                        type="text"
+                        value={qSearchQuery}
+                        onChange={(e) => setQSearchQuery(e.target.value)}
+                        placeholder="Search stem, dimension, or question type..."
+                        className="w-full pl-9 pr-4 py-2 rounded-xl bg-surface-container border border-outline-variant/30 text-on-surface text-xs focus:outline-none focus:border-purple-600"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-1.5 p-1 bg-surface-container rounded-xl self-start sm:self-auto border border-outline-variant/20">
+                      {[
+                        { id: 'all', label: `All (${workspace.questions?.length || 0})` },
+                        { id: 'mcq', label: 'MCQ' },
+                        { id: 'short', label: 'Short Answer' },
+                        { id: 'long', label: 'Long Answer' },
+                      ].map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setQFilterType(f.id)}
+                          className={`px-3 py-1 rounded-lg text-[11px] font-bold font-mono transition-all cursor-pointer ${
+                            qFilterType === f.id
+                              ? 'bg-purple-600 text-white shadow-xs'
+                              : 'text-on-surface-variant hover:text-on-surface'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Catalog List */}
+                  {filteredQuestions.length === 0 ? (
+                    <div className="p-12 text-center rounded-2xl bg-surface-container/20 border border-outline-variant/20 space-y-2">
+                      <span className="material-symbols-outlined text-[36px] text-on-surface-variant opacity-50">
+                        quiz
+                      </span>
+                      <p className="text-xs text-on-surface-variant">
+                        No sovereign questions found matching your filter criteria.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3">
+                      {filteredQuestions.map((q) => (
+                        <div
+                          key={q.version_id || q.question_id}
+                          className="p-4 rounded-2xl bg-surface-container/30 border border-outline-variant/30 hover:border-purple-500/40 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                        >
+                          <div className="space-y-2 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              {/* Dimension Badge */}
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400">
+                                {q.dimension}
+                              </span>
+
+                              {/* Question Type Badge */}
+                              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-surface-container-high text-on-surface">
+                                {q.question_type}
+                              </span>
+
+                              {/* Difficulty Badge */}
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                                  q.difficulty === 'Easy'
+                                    ? 'bg-emerald-500/15 text-emerald-600'
+                                    : q.difficulty === 'Hard'
+                                    ? 'bg-rose-500/15 text-rose-600'
+                                    : 'bg-amber-500/15 text-amber-600'
+                                }`}
+                              >
+                                {q.difficulty}
+                              </span>
+
+                              {/* ABL Modality Ready Badge */}
+                              {q.is_abl_ready ? (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[13px]">record_voice_over</span>
+                                  <span>Oral Defense & CELTM Write Active</span>
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 flex items-center gap-1">
+                                  <span className="material-symbols-outlined text-[13px]">desktop_windows</span>
+                                  <span>CBT Benchmark Only</span>
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Stem */}
+                            <p className="text-xs text-on-surface font-medium leading-relaxed">
+                              {q.stem}
+                            </p>
+
+                            {/* Explanation / Model Answer preview */}
+                            {q.explanation && (
+                              <p className="text-[11px] text-on-surface-variant font-mono line-clamp-2">
+                                <span className="text-purple-600 font-bold">Rationale:</span> {q.explanation}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Delete Button */}
+                          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteQuestion(q.question_id)}
+                              className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 font-mono text-[11px] font-bold transition-colors cursor-pointer flex items-center gap-1"
+                              title="Delete from sovereign question bank"
+                            >
+                              <span className="material-symbols-outlined text-[14px]">delete</span>
+                              <span>Delete</span>
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </section>
 
             {/* 5. SOVEREIGN QUESTION BANK & INGESTION NODE */}
             <section className="p-6 sm:p-8 rounded-[2rem] bg-surface-container-lowest dark:bg-[#121215] border border-outline-variant/30 dark:border-white/10 shadow-sm space-y-6">

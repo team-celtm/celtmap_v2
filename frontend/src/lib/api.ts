@@ -6,10 +6,13 @@ export class ApiError extends Error {
     super(message);
   }
 }
+
+export const API_BASE = ((import.meta as any).env?.VITE_API_URL ? String((import.meta as any).env.VITE_API_URL) : '').replace(/\/+$/, '');
+
 let refreshInFlight: Promise<boolean> | null = null;
 export function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
-    refreshInFlight = fetch("/api/auth/refresh", {
+    refreshInFlight = fetch(`${API_BASE}/api/auth/refresh`, {
       method: "POST",
       credentials: "include",
     })
@@ -61,7 +64,7 @@ export async function api<T>(
   }
   const sebTicket = urlTicket || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem("celtm_seb_ticket") : null);
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}/api${path}`, {
     ...init,
     credentials: "include",
     headers: {
@@ -76,7 +79,7 @@ export async function api<T>(
   if ((response.status === 401 || response.status === 503) && retry && !path.startsWith("/auth/")) {
     if (sebTicket) {
       try {
-        const ticketExchange = await fetch('/api/seb/exchange-ticket', {
+        const ticketExchange = await fetch(`${API_BASE}/api/seb/exchange-ticket`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ticket: sebTicket }),
@@ -114,9 +117,9 @@ export async function uploadFile(
 }
 
 export async function downloadPassport() {
-  let response = await fetch("/api/passport", { credentials: "include" });
+  let response = await fetch(`${API_BASE}/api/passport`, { credentials: "include" });
   if (response.status === 401 && (await refreshSession()))
-    response = await fetch("/api/passport", { credentials: "include" });
+    response = await fetch(`${API_BASE}/api/passport`, { credentials: "include" });
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     throw new Error(
