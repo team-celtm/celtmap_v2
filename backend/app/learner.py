@@ -9,7 +9,7 @@ import re
 import json
 import httpx
 import zipfile
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import Field
 from psycopg.types.json import Jsonb
@@ -566,7 +566,7 @@ def learner(user=Depends(current_user)):
 
 
 @router.post("/passport/share")
-def share_passport(user=Depends(current_user)):
+def share_passport(request: Request, user=Depends(current_user)):
     import secrets
     from .config import PUBLIC_APP_URL
     token = secrets.token_urlsafe(32)
@@ -574,8 +574,21 @@ def share_passport(user=Depends(current_user)):
         ready(c, user)
         c.execute("DELETE FROM passport_shares WHERE student_id=%s", (user["id"],))
         c.execute("INSERT INTO passport_shares(token_hash,student_id) VALUES(%s,%s)", (sha256(token.encode()).hexdigest(), user["id"]))
-        audit(c,user["id"],"passport.shared",user["id"])
-    return {"url": PUBLIC_APP_URL + "/api/passport/shared/" + token, "expiresInDays": 7}
+        audit(c, user["id"], "passport.shared", user["id"])
+
+    # Dynamically resolve public app origin from request headers or default
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "https"
+    if host and not (host.startswith("localhost") or host.startswith("127.0.0.1")):
+        base = f"{proto}://{host}"
+    elif PUBLIC_APP_URL and not ("localhost" in PUBLIC_APP_URL or "127.0.0.1" in PUBLIC_APP_URL):
+        base = PUBLIC_APP_URL
+    elif host:
+        base = f"{proto}://{host}"
+    else:
+        base = "https://celtmap.celtm.com"
+
+    return {"url": f"{base}/api/passport/shared/{token}", "expiresInDays": 7}
 
 
 @router.get("/passport/shared/{token}")

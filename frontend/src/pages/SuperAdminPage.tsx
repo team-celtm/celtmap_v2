@@ -219,8 +219,20 @@ function BulkTeacherInviteModal({
     }
   };
 
+  const sanitizeUrl = (rawUrl: string): string => {
+    if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+      try {
+        const u = new URL(rawUrl, window.location.origin);
+        if (u.hostname === "localhost" || u.hostname === "127.0.0.1") {
+          return `${window.location.origin}${u.pathname}${u.search}`;
+        }
+      } catch {}
+    }
+    return rawUrl;
+  };
+
   const handleCopyLink = async (url: string, index: number) => {
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(sanitizeUrl(url));
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2500);
   };
@@ -228,7 +240,7 @@ function BulkTeacherInviteModal({
   const handleCopyAll = async () => {
     if (!bulkResult) return;
     const successfulItems = bulkResult.results.filter((r) => r.status === "success" && r.activationUrl);
-    const content = successfulItems.map((r) => `${r.email}: ${r.activationUrl}`).join("\n");
+    const content = successfulItems.map((r) => `${r.email}: ${sanitizeUrl(r.activationUrl!)}`).join("\n");
     await navigator.clipboard.writeText(content);
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 2500);

@@ -93,10 +93,24 @@ export const InviteFacultyModal: React.FC<InviteFacultyModalProps> = ({
     }
   };
 
+  const resolveActivationUrl = (rawUrl?: string): string => {
+    if (!rawUrl) return "";
+    if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+      try {
+        const u = new URL(rawUrl, window.location.origin);
+        if (u.hostname === "localhost" || u.hostname === "127.0.0.1") {
+          return `${window.location.origin}${u.pathname}${u.search}`;
+        }
+      } catch {}
+    }
+    return rawUrl;
+  };
+
   const handleCopyLink = async () => {
     if (!result?.activationUrl) return;
     try {
-      await navigator.clipboard.writeText(result.activationUrl);
+      const url = resolveActivationUrl(result.activationUrl);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -163,7 +177,7 @@ export const InviteFacultyModal: React.FC<InviteFacultyModalProps> = ({
                 <div className="flex items-center gap-2">
                   <input
                     readOnly
-                    value={result.activationUrl}
+                    value={resolveActivationUrl(result.activationUrl)}
                     className="w-full h-10 px-3 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-mono text-on-surface select-all"
                   />
                   <button

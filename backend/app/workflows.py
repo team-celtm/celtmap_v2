@@ -149,13 +149,17 @@ def create_class(body: ClassCreate, user=Depends(current_user)):
 
 
 @router.post("/account-invites")
-def invite(body: Invite, user=Depends(current_user)):
+def invite(body: Invite, request: Request, user=Depends(current_user)):
     admin(user)
     if body.role == 'admin':
         fail(403, 'Institution administrators are assigned through the super-admin portal.')
     if body.role == 'teacher':
-        from .platform import issue_access, StaffAccess
-        return issue_access(StaffAccess(email=body.email,institutionId=user['institution_id'],role='teacher'),user['email'])
+        from .platform import issue_access, StaffAccess, get_request_base_url
+        return issue_access(
+            StaffAccess(email=body.email, institutionId=user['institution_id'], role='teacher'),
+            user['email'],
+            base_url=get_request_base_url(request)
+        )
     email = body.email.lower()
     if "@" not in email:
         fail(422, "Valid email required.")

@@ -15,11 +15,47 @@ export const SkillsPassportPage: React.FC = () => {
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [showLedgerModal, setShowLedgerModal] = useState(false);
+  const [isDownloadingPDF, setIsDownloadingPDF] = useState(false);
+  const [showDownloadedModal, setShowDownloadedModal] = useState(false);
 
   useEscapeKey(() => setShowLedgerModal(false), showLedgerModal);
+  useEscapeKey(() => setShowDownloadedModal(false), showDownloadedModal);
 
-  const handleCopyLink=async()=>{try { const result=await api<{url:string}>("/passport/share",{method:"POST"}); await navigator.clipboard.writeText(result.url);setCopiedLink(true); } catch(e) { window.alert(e instanceof Error ? e.message : "Unable to share passport"); }};
-  const handleDownloadPDF=()=>{void downloadPassport().catch(e=>window.alert(e.message));};
+  const handleCopyLink = async () => {
+    try {
+      const result = await api<{ url: string }>("/passport/share", { method: "POST" });
+      let shareUrl = result.url;
+      // Guarantee no localhost or 127.0.0.1 url is copied when viewed on deployed domains
+      if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+        try {
+          const parsed = new URL(shareUrl, window.location.origin);
+          if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+            shareUrl = `${window.location.origin}${parsed.pathname}${parsed.search}`;
+          }
+        } catch {
+          // fallback
+        }
+      }
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 3000);
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : "Unable to share passport");
+    }
+  };
+
+  const handleDownloadPDF = async () => {
+    if (isDownloadingPDF) return;
+    setIsDownloadingPDF(true);
+    try {
+      await downloadPassport();
+      setShowDownloadedModal(true);
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : "Could not download passport. Please retry.");
+    } finally {
+      setIsDownloadingPDF(false);
+    }
+  };
 
   return (
     <div className="flex flex-col w-full pb-16 animate-fadeIn max-w-[1400px] mx-auto text-on-surface">
@@ -51,10 +87,17 @@ export const SkillsPassportPage: React.FC = () => {
           </button>
           <button
             onClick={handleDownloadPDF}
-            className="px-4 py-2 rounded-full bg-primary hover:bg-primary/90 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            disabled={isDownloadingPDF}
+            className={`px-4 py-2 rounded-full text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all ${
+              isDownloadingPDF
+                ? 'bg-primary/70 cursor-wait opacity-90'
+                : 'bg-primary hover:bg-primary/90 cursor-pointer active:scale-95'
+            }`}
           >
-            <span className="material-symbols-outlined text-[16px]">download</span>
-            <span>Download PDF</span>
+            <span className={`material-symbols-outlined text-[16px] ${isDownloadingPDF ? 'animate-spin' : ''}`}>
+              {isDownloadingPDF ? 'progress_activity' : 'download'}
+            </span>
+            <span>{isDownloadingPDF ? 'Generating PDF...' : 'Download PDF'}</span>
           </button>
         </div>
       </div>
@@ -251,6 +294,33 @@ export const SkillsPassportPage: React.FC = () => {
               Close Ledger
             </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* DOWNLOAD SUCCESS POPUP */}
+      {showDownloadedModal && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowDownloadedModal(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn celtm-modal-portal"
+        >
+          <div className="w-full max-w-sm bg-surface-container-lowest dark:bg-[#121214] rounded-3xl border border-outline-variant/30 dark:border-white/10 shadow-2xl flex flex-col p-6 sm:p-7 text-center items-center gap-4 animate-scaleUp">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <span className="material-symbols-outlined text-[32px]">check_circle</span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <h3 className="font-headline font-bold text-xl text-on-surface">Downloaded!</h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Your Official CELTM Skills Passport PDF has been generated and saved to your device.
+              </p>
+            </div>
+            <button
+              onClick={() => setShowDownloadedModal(false)}
+              className="w-full mt-2 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            >
+              Done
+            </button>
           </div>
         </div>
       )}

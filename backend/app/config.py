@@ -17,7 +17,19 @@ ORIGINS = [
 ]
 COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
 MAX_FILE_BYTES = 10 * 1024 * 1024
-AUTH_REDIRECT_URL = os.getenv("AUTH_REDIRECT_URL", os.getenv("PUBLIC_APP_URL", "http://127.0.0.1:5173"))
+
+def _resolve_default_base_url() -> str:
+    env_val = os.getenv("PUBLIC_APP_URL")
+    if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+        if env_val and not ("localhost" in env_val or "127.0.0.1" in env_val):
+            return env_val.rstrip("/")
+        if os.getenv("VERCEL_PROJECT_PRODUCTION_URL"):
+            return f"https://{os.getenv('VERCEL_PROJECT_PRODUCTION_URL')}".rstrip("/")
+        return "https://celtmap.celtm.com"
+    return env_val.rstrip("/") if env_val else "http://127.0.0.1:5173"
+
+PUBLIC_APP_URL = _resolve_default_base_url()
+AUTH_REDIRECT_URL = os.getenv("AUTH_REDIRECT_URL", PUBLIC_APP_URL).rstrip("/")
 SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
 
 SMTP_HOST = os.getenv("SMTP_HOST", "")
@@ -28,4 +40,4 @@ SMTP_FROM_EMAIL = os.getenv("SMTP_FROM_EMAIL", SMTP_USER or "noreply@celtm.com")
 SMTP_SENDER_NAME = os.getenv("SMTP_SENDER_NAME", "CELTM Academic Platform")
 BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
 
-PUBLIC_APP_URL = os.getenv("PUBLIC_APP_URL", "http://127.0.0.1:5173").rstrip("/")
+

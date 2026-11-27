@@ -453,7 +453,16 @@ def parse_name_and_email(entry: str) -> tuple[str | None, str | None]:
     return None, None
 
 
-def issue_access(body, actor, platform_actor=False):
+def get_request_base_url(request: Request | None = None) -> str:
+    if request:
+        host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+        proto = request.headers.get("x-forwarded-proto") or request.url.scheme or "https"
+        if host and not (host.startswith("localhost") or host.startswith("127.0.0.1")):
+            return f"{proto}://{host}"
+    return AUTH_REDIRECT_URL.rstrip("/")
+
+
+def issue_access(body, actor, platform_actor=False, base_url: str | None = None):
     email = body.email.strip().lower()
     faculty_name = (getattr(body, "name", None) or "").strip()
     with transaction() as c:
@@ -516,7 +525,8 @@ def issue_access(body, actor, platform_actor=False):
         activation_path = f"/staff/activate?token={token}&name={quote(faculty_name)}"
     else:
         activation_path = f"/staff/activate?token={token}"
-    activation_url = AUTH_REDIRECT_URL.rstrip("/") + activation_path
+    base = (base_url or AUTH_REDIRECT_URL).rstrip("/")
+    activation_url = base + activation_path
     mail_result = send_staff_invite_email(
         email=email,
         role=body.role,
@@ -542,8 +552,8 @@ def issue_access(body, actor, platform_actor=False):
 
 
 @router.post("/super-admin/staff", status_code=201)
-def provision(body: StaffAccess, user=Depends(platform_user)):
-    return issue_access(body, user["email"], platform_actor=True)
+def provision(body: StaffAccess, request: Request, user=Depends(platform_user)):
+    return issue_access(body, user["email"], platform_actor=True, base_url=get_request_base_url(request))
 
 
 class BulkStaffItem(BaseModel):
@@ -559,10 +569,11 @@ class BulkStaffAccess(BaseModel):
 
 
 @router.post("/super-admin/staff/bulk", status_code=200)
-def provision_bulk(body: BulkStaffAccess, user=Depends(platform_user)):
+def provision_bulk(body: BulkStaffAccess, request: Request, user=Depends(platform_user)):
     results = []
     seen = set()
     cleaned_items: list[tuple[str | None, str]] = []
+    base_url = get_request_base_url(request)
 
     # Process structured entries if provided
     if body.entries:
@@ -582,13 +593,13 @@ def provision_bulk(body: BulkStaffAccess, user=Depends(platform_user)):
     for name, email in cleaned_items:
         try:
             single = StaffAccess(name=name, email=email, institutionId=body.institutionId, role=body.role)
-            res = issue_access(single, user["email"], platform_actor=True)
+            res = issue_access(single, user["email"], platform_actor=True, base_url=base_url)
             results.append({
                 "email": email,
                 "name": name,
                 "status": "success",
                 "activationPath": res["activationPath"],
-                "activationUrl": res.get("activationUrl", AUTH_REDIRECT_URL.rstrip("/") + res["activationPath"]),
+                "activationUrl": res.get("activationUrl", base_url + res["activationPath"]),
                 "emailSent": res.get("emailSent", False),
                 "emailStatus": res.get("emailStatus", ""),
                 "message": res["message"],
@@ -654,7 +665,7 @@ def smtp_test(body: SmtpTestRequest, user=Depends(platform_user)):
 
 
 @router.post("/staff-access", status_code=201)
-def institution_staff(body: StaffAccess, user=Depends(current_user)):
+def institution_staff(body: StaffAccess, request: Request, user=Depends(current_user)):
     if (
         user["role"] != "admin"
         or user["institution_id"] != body.institutionId
@@ -664,7 +675,7 @@ def institution_staff(body: StaffAccess, user=Depends(current_user)):
             403,
             "Institution administrators may provision teachers in their own institution only.",
         )
-    return issue_access(body, user["email"])
+    return issue_access(body, user["email"], base_url=get_request_base_url(request))
 
 
 class Activation(BaseModel):

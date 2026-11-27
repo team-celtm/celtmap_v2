@@ -143,10 +143,10 @@ def create_seb_launch_ticket(payload: dict, request: Request, user=Depends(curre
         )
 
     base_url = resolve_base_url(request, client_origin)
-    host = client_host or request.headers.get("x-forwarded-host") or request.headers.get("host") or "localhost:5173"
-    if host.endswith(":8001") and "5173" in PUBLIC_APP_URL:
-        from urllib.parse import urlparse
-        host = urlparse(PUBLIC_APP_URL).netloc
+    default_netloc = urlparse(PUBLIC_APP_URL).netloc or "celtmap.celtm.com"
+    host = client_host or request.headers.get("x-forwarded-host") or request.headers.get("host") or default_netloc
+    if (host.startswith("localhost") or host.startswith("127.0.0.1") or host.endswith(":8001")) and not ("localhost" in PUBLIC_APP_URL or "127.0.0.1" in PUBLIC_APP_URL):
+        host = default_netloc
 
     if target_type == "abl":
         config_path = f"/api/abl/seb-config/{ticket}.seb"
